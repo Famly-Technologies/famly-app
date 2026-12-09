@@ -41,3 +41,10 @@ example
 # generated native folders
 /ios
 /android
+
+# Famly: never commit real environment values
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/

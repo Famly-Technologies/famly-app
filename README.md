@@ -1,56 +1,86 @@
-# Welcome to your Expo app 👋
+# Famly — *Your Family, One Space.*
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Famly is a mobile app for Malaysian families: split expenses, a family wallet
+**ledger**, monthly bills, shared shopping lists, a family calendar and
+savings goals (Famly Plus), in English and Bahasa Melayu, with amounts in MYR (RM).
 
-## Get started
+> Famly records money; it never holds, transfers or safeguards money. The
+> Family Wallet is a shared ledger only.
 
-1. Install dependencies
+**Status: MVP, not production-ready.** The core app, database, security model
+and tests are implemented and verified locally. Store billing, push delivery,
+brand assets, legal pages and a security review still need to be done. See
+[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
-   ```bash
-   npm install
-   ```
+## Stack
 
-2. Start the app
+| Area | Choice |
+| --- | --- |
+| App | Expo SDK 58, React Native 0.88, React 19, TypeScript (strict) |
+| Navigation | Expo Router (typed routes, `Stack.Protected` guards) |
+| Backend | Supabase: Auth (PKCE), Postgres + RLS, Realtime, Storage |
+| Server state | TanStack Query (family-scoped keys, realtime invalidation) |
+| Forms | React Hook Form + Zod 4 |
+| Notifications | expo-notifications (local reminders) + Expo Push (server) |
+| i18n | Built-in typed dictionaries (`src/locales/en.ts`, `ms.ts`) |
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Quick start
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env          # then fill in the Supabase URL and anon key
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+You need a Supabase project with the migrations applied first. Follow
+[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md). Without a configured `.env`,
+the app shows a "Setup required" screen instead of crashing.
 
-### Other setup steps
+## Scripts
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Command | What it does |
+| --- | --- |
+| `npm start` | Expo dev server |
+| `npm run typecheck` | `tsc --noEmit` (strict) |
+| `npm run lint` | `expo lint` (includes React Compiler rules) |
+| `npm test` | Jest unit tests (money, splits, settlements, budgets, recurrence, planner, savings goals, permissions, entitlements, validation) |
+| `npm run doctor` | `expo-doctor` |
+| `bash scripts/verify-db.sh` | Applies every migration to a throwaway Postgres in Docker and runs SQL smoke tests (RLS, RPCs, limits) |
 
-## Learn more
+## Project structure
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+src/
+  app/                     Expo Router routes (screens only)
+    (auth)/                welcome, sign-in, sign-up, forgot-password, check-email
+    (setup)/               profile-setup, family-setup, create-family, join-family
+    (app)/(tabs)/          home, expenses, bills, shopping, calendar
+    (app)/expenses|bills|calendar|wallet|family|settings|shopping/   stack screens
+    auth-callback.tsx      PKCE email-link handler
+    invite/[code].tsx      invitation deep link
+  components/ui/           design system (Text, Button, Card, Sheet, charts…)
+  components/app|form|expenses|bills|shopping|calendar|wallet/   feature components
+  features/                pure domain logic (+ unit tests) and hooks
+  services/                Supabase data access (one file per module)
+  providers/               Auth, Family, I18n, Theme, Realtime
+  hooks/                   TanStack Query hooks, useAction
+  lib/                     money, dates (Asia/Kuala_Lumpur), errors, validation, env
+  locales/                 en + ms dictionaries (type-checked for parity)
+  theme/                   tokens (indigo/lavender, light + dark)
+supabase/
+  migrations/              schema, RLS, RPCs, storage, realtime
+  functions/               Edge Functions (RevenueCat webhook, push reminders)
+  tests/                   shim + smoke tests used by scripts/verify-db.sh
+docs/                      setup, architecture and operations guides
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Documentation
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [Supabase setup](docs/SUPABASE_SETUP.md)
+- [Database schema & RLS](docs/DATABASE.md)
+- [Local development](docs/LOCAL_DEVELOPMENT.md)
+- [Build & deployment (EAS)](docs/BUILD_DEPLOY.md)
+- [Subscriptions (Famly Plus)](docs/SUBSCRIPTIONS.md)
+- [Push notifications](docs/PUSH_NOTIFICATIONS.md)
+- [Security & privacy checklist](docs/SECURITY_PRIVACY.md)
+- [Known limitations](docs/KNOWN_LIMITATIONS.md)

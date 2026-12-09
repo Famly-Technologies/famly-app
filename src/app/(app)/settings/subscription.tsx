@@ -1,0 +1,186 @@
+import { useState } from 'react';
+import { Linking, StyleSheet, View } from 'react-native';
+
+import { Badge, Button, Card, Divider, Screen, SectionHeader, SegmentedControl, Text, useToast } from '@/components/ui';
+import { PLUS_PRICING, subscriptionDisplayState, yearlySavingsPercent } from '@/features/subscription/entitlements';
+import { getBillingProvider, manageSubscriptionsUrl } from '@/features/subscription/provider';
+import { useAction } from '@/hooks/useAction';
+import { klDateOf } from '@/lib/dates';
+import { formatSen } from '@/lib/money';
+import { useCurrentFamily } from '@/providers/FamilyProvider';
+import { useI18n } from '@/providers/I18nProvider';
+import { spacing } from '@/theme/tokens';
+import type { BillingPeriod } from '@/types/database';
+
+const FEATURES = [
+  ['featMembers', 'valMembersFree', 'valMembersPlus'],
+  ['featLists', 'valListsFree', 'valListsPlus'],
+  ['featHistory', 'valHistoryFree', 'valHistoryPlus'],
+  ['featBudgets', 'valBudgetsFree', 'valBudgetsPlus'],
+  ['featInsights', 'valInsightsFree', 'valInsightsPlus'],
+  ['featReminders', 'valRemindersFree', 'valRemindersPlus'],
+  ['featGoals', 'valGoalsFree', 'valGoalsPlus'],
+] as const;
+
+export default function SubscriptionScreen() {
+  const { t, formatDate } = useI18n();
+  const { familyId, subscription, isAdmin, refresh } = useCurrentFamily();
+  const { show } = useToast();
+  const { busy, run } = useAction();
+  const [period, setPeriod] = useState<BillingPeriod>('YEARLY');
+  const provider = getBillingProvider();
+  const state = subscriptionDisplayState(subscription);
+  const endDate = subscription?.current_period_end ? formatDate(klDateOf(subscription.current_period_end), 'long') : '';
+  const manageUrl = manageSubscriptionsUrl();
+  const isPlus = state === 'active' || state === 'cancelling';
+
+  // Entitlements are always re-read from the server after any billing action.
+  const purchase = (p: BillingPeriod) =>
+    run(async () => {
+      await provider.purchase(familyId, p);
+      await refresh();
+      show(t('subscription.plusActive'));
+    });
+
+  return (
+    <Screen>
+      <Card tone="hero">
+        <Badge label={t('subscription.title')} tone="plus" icon="sparkles" />
+        <Text variant="title" tone="hero" style={styles.mt}>
+          {isPlus ? t('subscription.plusActive') : t('subscription.upgradeTitle')}
+        </Text>
+        <Text tone="heroMuted">{t('subscription.subtitle')}</Text>
+        <Text variant="bodyStrong" tone="hero" style={styles.mt}>
+          {state === 'active'
+            ? t('subscription.statusActive', { date: endDate })
+            : state === 'cancelling'
+              ? t('subscription.statusCancelling', { date: endDate })
+              : state === 'expired'
+                ? t('subscription.statusExpired')
+                : t('subscription.statusFree')}
+        </Text>
+      </Card>
+
+      <SectionHeader title={t('subscription.compare')} />
+      <Card padded={false}>
+        <View style={styles.tableRow}>
+          <Text variant="label" tone="muted" style={styles.featureCol}>
+            {t('subscription.feature')}
+          </Text>
+          <Text variant="label" tone="muted" style={styles.valCol} align="center">
+            {t('subscription.free')}
+          </Text>
+          <Text variant="label" tone="primary" style={styles.valCol} align="center">
+            {t('subscription.plus')}
+          </Text>
+        </View>
+        {FEATURES.map(([f, free, plus]) => (
+          <View key={f}>
+            <Divider />
+            <View style={styles.tableRow}>
+              <Text style={styles.featureCol}>{t(`subscription.${f}`)}</Text>
+              <Text variant="caption" tone="muted" style={styles.valCol} align="center">
+                {t(`subscription.${free}`)}
+              </Text>
+              <Text variant="caption" tone="primary" style={styles.valCol} align="center">
+                {t(`subscription.${plus}`)}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </Card>
+
+      {!isPlus ? (
+        <>
+          <SectionHeader title={t('subscription.subscribe')} />
+          <SegmentedControl
+            value={period}
+            onChange={setPeriod}
+            options={[
+              { value: 'MONTHLY', label: t('subscription.monthly') },
+              { value: 'YEARLY', label: `${t('subscription.yearly')} · ${t('subscription.savePercent', { pct: yearlySavingsPercent() })}` },
+            ]}
+          />
+          <Text variant="heading" align="center" style={styles.mt}>
+            {period === 'MONTHLY'
+              ? t('subscription.perMonth', { price: formatSen(PLUS_PRICING.MONTHLY.priceSen) })
+              : t('subscription.perYear', { price: formatSen(PLUS_PRICING.YEARLY.priceSen) })}
+          </Text>
+        </>
+      ) : null}
+
+      {!isAdmin ? (
+        <Text tone="muted" align="center" style={styles.mt}>
+          {t('subscription.adminOnly')}
+        </Text>
+      ) : (
+        <View style={styles.actions}>
+          {!isPlus ? (
+            provider.canPurchase ? null : (
+              <Text variant="caption" tone="warning" align="center">
+                {t('subscription.billingUnavailable')}
+              </Text>
+            )
+          ) : null}
+          {!isPlus && provider.id !== 'mock' ? (
+            <Button title={t('subscription.subscribe')} icon="sparkles" size="lg" fullWidth loading={busy} disabled={!provider.canPurchase} onPress={() => void purchase(period)} />
+          ) : null}
+          {isPlus && subscription?.provider !== 'MOCK' && manageUrl ? (
+            <Button title={t('subscription.manage')} variant="outline" fullWidth onPress={() => void Linking.openURL(manageUrl)} />
+          ) : null}
+          {provider.id !== 'mock' ? (
+            <Button
+              title={t('subscription.restore')}
+              variant="ghost"
+              fullWidth
+              disabled={!provider.canPurchase}
+              onPress={() =>
+                void run(async () => {
+                  await provider.restore(familyId);
+                  await refresh();
+                })
+              }
+            />
+          ) : null}
+        </View>
+      )}
+
+      {isAdmin && provider.id === 'mock' ? (
+        <Card tone="outline" style={styles.mt}>
+          <Text variant="bodyStrong">{t('subscription.devMock')}</Text>
+          <Text variant="caption" tone="muted">
+            {t('subscription.devMockBody')}
+          </Text>
+          <View style={styles.actions}>
+            <Button title={t('subscription.devActivateMonthly')} size="sm" variant="secondary" loading={busy} onPress={() => void purchase('MONTHLY')} />
+            <Button title={t('subscription.devActivateYearly')} size="sm" variant="secondary" loading={busy} onPress={() => void purchase('YEARLY')} />
+            <Button
+              title={t('subscription.devCancel')}
+              size="sm"
+              variant="dangerGhost"
+              loading={busy}
+              onPress={() =>
+                void run(async () => {
+                  await provider.cancel?.(familyId);
+                  await refresh();
+                })
+              }
+            />
+          </View>
+        </Card>
+      ) : null}
+
+      <Text variant="caption" tone="subtle" style={styles.mt}>
+        {t('subscription.billingNote')}
+      </Text>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  mt: { marginTop: spacing.md },
+  tableRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
+  featureCol: { flex: 1.4 },
+  valCol: { flex: 1 },
+  actions: { gap: spacing.sm, marginTop: spacing.lg },
+});
