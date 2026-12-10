@@ -33,34 +33,76 @@ Limits live in `public.family_entitlements()` (SQL) and are mirrored in
   - `mock` (dev only): calls `dev_set_mock_subscription`, which raises
     `MOCK_BILLING_DISABLED` unless `app_config.allow_mock_billing = 'true'`.
 
-## Production integration (RevenueCat): not yet wired
+## RevenueCat integration
+
+### How it fits together
+
+- The app uses `react-native-purchases` (`revenuecat` provider in
+  `src/features/subscription/provider.ts`). It is active on iOS/Android when a
+  RevenueCat key is set, and never on web or in Expo Go (which only has
+  RevenueCat's mock "preview" mode).
+- The RevenueCat customer is the **family id** (`appUserID` / `Purchases.logIn`),
+  because Plus is per family.
+- After a purchase or restore, the app calls the `revenuecat-sync` Edge
+  Function. It checks the caller belongs to the family, reads the customer from
+  the RevenueCat REST API (v1, secret key) and writes `public.subscriptions`.
+  Plus is never granted from `customerInfo` on the device.
+- The `revenuecat-webhook` function keeps the row current for renewals,
+  cancellations and expiry. Webhooks need a paid RevenueCat plan; without them
+  the plan only updates when the app syncs (purchase or Restore purchases).
+
+### Test payments with the RevenueCat Test Store (no App Store / Play setup)
+
+1. RevenueCat dashboard: create a project, then **Apps and providers → Test
+   configuration → Test Store**. Copy its API key.
+2. **Product catalog → Products** (Test Store): `famly_plus_monthly` (1 month,
+   RM12.90) and `famly_plus_yearly` (1 year, RM99.90). Test Store products cannot
+   be edited after saving.
+3. An entitlement with both products (the Famly App project uses `famly_plus`; set
+   `npx supabase secrets set REVENUECAT_ENTITLEMENT_ID=<identifier>`, default `plus`); offering `default` (set as current)
+   with a monthly and an annual package.
+4. **Project settings → API keys**: create a **secret** key (v1). Store it only
+   on the server: `npx supabase secrets set REVENUECAT_SECRET_KEY=...`, then
+   `npx supabase functions deploy revenuecat-sync`.
+5. Put the Test Store key in `.env` as `EXPO_PUBLIC_REVENUECAT_TEST_STORE_KEY`.
+   It is a public SDK key, but must never ship: the SDK crashes on purpose if a
+   Test Store key runs in a release build, and `env.ts` ignores it outside `__DEV__`.
+6. Build a development client once (native code changed):
+   `npx eas-cli@latest build --profile development --platform android`
+   (or `development-simulator` for the iOS simulator). Install it, then run
+   `npx expo start`; the dev client loads JS (and the `.env` values) from Metro.
+7. In the app: **Settings → Famly Plus → Subscribe**. The Test Store shows a
+   dialog to simulate success, failure or cancel. Test subscriptions renew fast
+   (monthly every 5 minutes, at most 5 renewals). To buy again with the same
+   family, delete the customer in RevenueCat.
+
+The dev-only `mock` provider is only used when no RevenueCat key is set.
+
+### Before a real store release
 
 1. **Stores**
    - App Store Connect: create an auto-renewable subscription group "Famly Plus"
      with products `famly_plus_monthly` and `famly_plus_yearly` (Malaysia pricing
      RM12.90 / RM99.90). Complete the Paid Apps agreement, tax and banking.
    - Google Play Console: create subscriptions with the same ids and base plans
-     (monthly / yearly, auto-renewing). Set up a merchant account.
-2. **RevenueCat**: create a project, add both apps, import the products, create
-   an entitlement `plus` and an offering with both packages.
-3. **App**
-   - `npx expo install react-native-purchases`. This is a native module, so it needs a development/store build, not Expo Go.
-   - Configure with the **public** SDK keys `EXPO_PUBLIC_REVENUECAT_IOS_KEY` / `_ANDROID_KEY`.
-   - Call `Purchases.logIn(familyId)` before purchasing. Plus is per family, and
-     the webhook maps `app_user_id` to `family_id`.
-   - Add a `revenuecat` implementation of `BillingProvider` (`purchase` →
-     `Purchases.purchasePackage`, `restore` → `Purchases.restorePurchases`). Then
-     refresh entitlements from the server. Do not trust `customerInfo` for gating.
-   - Only owners/admins can purchase (the UI already restricts this).
-4. **Webhook**: deploy `supabase/functions/revenuecat-webhook`. In RevenueCat
-   → Integrations → Webhooks, set the URL to
+     (monthly / yearly, auto-renewing). Set up a merchant account. Play reports
+     them as `<id>:<base plan>`; both functions strip the base plan.
+2. **RevenueCat**: add the iOS and Android apps, import the store products into
+   the same entitlement and offering, and set `EXPO_PUBLIC_REVENUECAT_IOS_KEY` /
+   `_ANDROID_KEY` as EAS environment variables for store builds (local `.env` is
+   not uploaded to EAS). Remove the Test Store key from release configuration.
+3. **Webhook**: deploy `supabase/functions/revenuecat-webhook`
+   (`--no-verify-jwt`). In RevenueCat → Integrations → Webhooks, set the URL to
    `https://<ref>.functions.supabase.co/revenuecat-webhook` and an Authorization
    header value equal to the `REVENUECAT_WEBHOOK_AUTH` secret.
    - Handled events: INITIAL_PURCHASE, RENEWAL, PRODUCT_CHANGE, UNCANCELLATION,
      SUBSCRIPTION_EXTENDED, CANCELLATION, BILLING_ISSUE, EXPIRATION.
-   - Hardening to do before launch: ignore out-of-order events by storing the
-     last `event_timestamp_ms`, and optionally re-fetch the subscriber from the
-     RevenueCat REST API instead of trusting the payload.
+4. **Hardening still to do**
+   - Ignore out-of-order webhook events (store the last `event_timestamp_ms`),
+     or have the webhook call the same REST lookup as `revenuecat-sync`.
+   - Handle `TRANSFER` events. With RevenueCat's transfer behavior, restoring
+     a store purchase in another family moves it there; the old family keeps
+     Plus until its row is next synced or expires.
 
 ## Store policy requirements (iOS & Android)
 

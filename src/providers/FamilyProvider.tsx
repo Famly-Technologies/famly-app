@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 
 import { PLAN_ENTITLEMENTS, type Entitlements } from '@/features/subscription/entitlements';
+import { useSubscriptionAutoSync } from '@/features/subscription/useSubscriptionAutoSync';
 import { canViewFinance, isAdminRole } from '@/features/family/permissions';
 import { qk } from '@/lib/query';
 import { getEntitlements, getFamily, getMembers, getMembership, getSubscription, type MemberInfo } from '@/services/family';
@@ -71,6 +72,8 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       setLanguage(preferred);
     }
   }, [preferred, setLanguage]);
+
+  useSubscriptionAutoSync(familyId);
 
   const members = useMemo(() => membersQ.data ?? [], [membersQ.data]);
   const role = membershipQ.data?.role ?? null;

@@ -12,12 +12,8 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const PRODUCTS: Record<string, 'MONTHLY' | 'YEARLY'> = {
-  famly_plus_monthly: 'MONTHLY',
-  famly_plus_yearly: 'YEARLY',
-};
+import { billingPeriodOf, json, UUID_RE } from '../_shared/plans.ts';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface RevenueCatEvent {
   type?: string;
@@ -37,10 +33,6 @@ function timingSafeEqual(a: string, b: string): boolean {
   let diff = 0;
   for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
   return diff === 0;
-}
-
-function json(status: number, body: Record<string, unknown>): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
 Deno.serve(async (req) => {
@@ -68,7 +60,7 @@ Deno.serve(async (req) => {
   const { data: family } = await supabase.from('families').select('id').eq('id', familyId).maybeSingle();
   if (!family) return json(200, { ignored: 'unknown_family' });
 
-  const period = event.product_id ? PRODUCTS[event.product_id] : undefined;
+  const period = billingPeriodOf(event.product_id);
   const periodEnd = event.expiration_at_ms ? new Date(event.expiration_at_ms).toISOString() : null;
   const base = {
     family_id: familyId,

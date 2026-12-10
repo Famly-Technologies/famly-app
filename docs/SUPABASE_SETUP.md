@@ -75,13 +75,16 @@ Realtime respects RLS, so clients only receive rows from their own family.
 ```bash
 npx supabase functions deploy revenuecat-webhook --no-verify-jwt
 npx supabase functions deploy send-reminders --no-verify-jwt
+npx supabase functions deploy revenuecat-sync      # keeps JWT verification
 npx supabase secrets set REVENUECAT_WEBHOOK_AUTH=<long random string>
+npx supabase secrets set REVENUECAT_SECRET_KEY=<RevenueCat secret API key>
 npx supabase secrets set CRON_SECRET=<long random string>
 # optional, only if Expo push security is enabled:
 npx supabase secrets set EXPO_ACCESS_TOKEN=<expo access token>
 ```
 
-`--no-verify-jwt` is required because RevenueCat and the scheduler call these
+`revenuecat-sync` is called by the signed-in app, so it keeps JWT verification.
+`--no-verify-jwt` is required for the other two because RevenueCat and the scheduler call these
 functions without a Supabase JWT; each function checks its own shared secret
 instead. See [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md) and
 [PUSH_NOTIFICATIONS.md](PUSH_NOTIFICATIONS.md).

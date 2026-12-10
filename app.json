@@ -66,6 +66,16 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "Your Family, One Space. Shared expenses, bills, shopping and calendar for Malaysian families."
+    "description": "Your Family, One Space. Shared expenses, bills, shopping and calendar for Malaysian families.",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "fb879d18-f4c5-44cf-bd6a-234a3166d26f"
+      }
+    }
   }
 }

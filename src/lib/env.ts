@@ -16,6 +16,11 @@ export const env = {
    * set. The server additionally refuses unless app_config.allow_mock_billing.
    */
   enableMockBilling: __DEV__ && process.env.EXPO_PUBLIC_ENABLE_MOCK_BILLING === 'true',
+  /**
+   * RevenueCat Test Store key (development builds only). The SDK refuses to run a
+   * Test Store key in release builds, so it is ignored outside __DEV__.
+   */
+  revenueCatTestStoreKey: __DEV__ ? (process.env.EXPO_PUBLIC_REVENUECAT_TEST_STORE_KEY ?? '') : '',
   revenueCatIosKey: process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? '',
   revenueCatAndroidKey: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY ?? '',
   easProjectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? '',

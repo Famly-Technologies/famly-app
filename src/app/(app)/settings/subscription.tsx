@@ -3,7 +3,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 
 import { Badge, Button, Card, Divider, Screen, SectionHeader, SegmentedControl, Text, useToast } from '@/components/ui';
 import { PLUS_PRICING, subscriptionDisplayState, yearlySavingsPercent } from '@/features/subscription/entitlements';
-import { getBillingProvider, manageSubscriptionsUrl } from '@/features/subscription/provider';
+import { getBillingProvider, manageSubscriptionsUrl, type PurchaseOutcome } from '@/features/subscription/provider';
 import { useAction } from '@/hooks/useAction';
 import { klDateOf } from '@/lib/dates';
 import { formatSen } from '@/lib/money';
@@ -35,12 +35,12 @@ export default function SubscriptionScreen() {
   const isPlus = state === 'active' || state === 'cancelling';
 
   // Entitlements are always re-read from the server after any billing action.
-  const purchase = (p: BillingPeriod) =>
-    run(async () => {
-      await provider.purchase(familyId, p);
-      await refresh();
-      show(t('subscription.plusActive'));
-    });
+  const afterBilling = async (outcome: PurchaseOutcome) => {
+    if (outcome === 'cancelled') return;
+    await refresh();
+    show(t(outcome === 'completed' ? 'subscription.plusActive' : 'subscription.purchasePending'));
+  };
+  const purchase = (p: BillingPeriod) => run(async () => afterBilling(await provider.purchase(familyId, p)));
 
   return (
     <Screen>
@@ -136,8 +136,9 @@ export default function SubscriptionScreen() {
               disabled={!provider.canPurchase}
               onPress={() =>
                 void run(async () => {
-                  await provider.restore(familyId);
-                  await refresh();
+                  const outcome = await provider.restore(familyId);
+                  if (outcome === 'completed') await afterBilling(outcome);
+                  else await refresh();
                 })
               }
             />
