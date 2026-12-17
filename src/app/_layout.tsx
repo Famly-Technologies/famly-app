@@ -3,11 +3,14 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ConfigRequired } from '@/components/app/ConfigRequired';
+import { ConfirmHost } from '@/components/ConfirmHost';
 import { LoadingState, ToastProvider } from '@/components/ui';
+import { registerServiceWorker } from '@/features/pwa/installPrompt';
 import { isSupabaseConfigured } from '@/lib/env';
 import { queryClient } from '@/lib/query';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
@@ -17,6 +20,7 @@ import { RealtimeProvider } from '@/providers/RealtimeProvider';
 import { AppThemeProvider, useAppTheme } from '@/providers/ThemeProvider';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+registerServiceWorker();
 
 export default function RootLayout() {
   return (
@@ -64,6 +68,7 @@ function RootNavigator() {
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      {Platform.OS === 'web' ? <ConfirmHost /> : null}
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="auth-callback" />

@@ -17,6 +17,7 @@ export type SubscriptionProvider = 'NONE' | 'REVENUECAT' | 'APPLE' | 'GOOGLE' | 
 export type BillingPeriod = 'MONTHLY' | 'YEARLY';
 export type FinanceVisibility = 'ALL_MEMBERS' | 'ADMINS_ONLY';
 export type Language = 'en' | 'ms';
+export type FeedbackCategory = 'idea' | 'bug' | 'other';
 
 export type ProfileRow = {
   id: string;
@@ -462,6 +463,16 @@ export type Database = {
       dev_set_mock_subscription: { Args: { p_family_id: string; p_period: BillingPeriod | null }; Returns: undefined };
       register_push_token: { Args: { p_token: string; p_platform: string }; Returns: undefined };
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
+      submit_feedback: {
+        Args: {
+          p_category: FeedbackCategory;
+          p_message: string;
+          p_rating?: number | null;
+          p_app_version?: string | null;
+          p_platform?: 'ios' | 'android' | 'web' | null;
+        };
+        Returns: undefined;
+      };
       save_expense: {
         Args: {
           p_family_id: string;

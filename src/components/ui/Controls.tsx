@@ -101,7 +101,7 @@ export function ChipGroup<T extends string>({
   ));
   if (scroll) {
     return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chipRow}>
         {chips}
       </ScrollView>
     );
@@ -184,7 +184,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1.5,
   },
-  chipRow: { flexDirection: 'row', gap: spacing.sm, paddingVertical: 2 },
+  chipRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 2 },
+  // react-native-web gives ScrollView flex-grow: 1; in a vertical form Safari stretches
+  // it (and the chips) to fill spare height. Size it to its content instead.
+  chipScroll: { flexGrow: 0 },
   wrap: { flexWrap: 'wrap' },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: MIN_TOUCH + 8, paddingVertical: spacing.xs },
   switchText: { flex: 1, gap: 2 },

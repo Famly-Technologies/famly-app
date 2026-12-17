@@ -1,0 +1,112 @@
+<!--
+  Famly · Supabase "Confirm signup" email template.
+
+  Where: Supabase → Authentication → Emails → Templates → Confirm signup
+  Subject: Sahkan emel anda · Confirm your email – Famly
+  Body: paste everything below this comment.
+
+  Language: the app stores the user's language in user metadata at sign-up
+  (preferred_language = "ms" | "en"). BM is shown for "ms", English otherwise.
+  printf keeps the check safe if the field is ever missing.
+
+  Link: {{ .RedirectTo }} is the app's /auth-callback (the app sends it with
+  no query string). The app verifies token_hash itself, so the link works in
+  any browser or device, not only the one that asked for the email. It is
+  still single use. Variables used: .RedirectTo, .TokenHash, .Email, .Data
+-->
+{{ $ms := eq (printf "%v" .Data.preferred_language) "ms" }}
+<!DOCTYPE html>
+<html lang="{{ if $ms }}ms{{ else }}en{{ end }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>{{ if $ms }}Sahkan emel anda{{ else }}Confirm your email{{ end }}</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#F6F6FB;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F6F6FB;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+            <!-- Wordmark -->
+            <tr>
+              <td style="padding:0 8px 20px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;color:#3B3FB6;letter-spacing:-0.3px;">
+                Famly
+              </td>
+            </tr>
+
+            <!-- Card -->
+            <tr>
+              <td style="background-color:#FFFFFF;border-radius:16px;padding:32px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#15162E;">
+                {{ if $ms }}
+                <h1 style="margin:0 0 12px 0;font-size:22px;line-height:28px;font-weight:700;color:#15162E;">Sahkan emel anda</h1>
+                <p style="margin:0 0 24px 0;font-size:15px;line-height:23px;color:#4A4B66;">
+                  Terima kasih kerana mendaftar Famly. Tekan butang di bawah untuk mengesahkan
+                  <strong style="color:#15162E;">{{ .Email }}</strong> dan mula mengurus perbelanjaan, bil dan
+                  rancangan keluarga anda.
+                </p>
+                {{ else }}
+                <h1 style="margin:0 0 12px 0;font-size:22px;line-height:28px;font-weight:700;color:#15162E;">Confirm your email</h1>
+                <p style="margin:0 0 24px 0;font-size:15px;line-height:23px;color:#4A4B66;">
+                  Thanks for signing up for Famly. Tap the button below to confirm
+                  <strong style="color:#15162E;">{{ .Email }}</strong> and start managing your family's
+                  expenses, bills and plans.
+                </p>
+                {{ end }}
+
+                <!-- Button -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                  <tr>
+                    <td align="center" bgcolor="#3B3FB6" style="border-radius:12px;">
+                      <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email" target="_blank"
+                         style="display:block;padding:14px 24px;font-size:16px;font-weight:600;line-height:20px;color:#FFFFFF;text-decoration:none;border-radius:12px;">
+                        {{ if $ms }}Sahkan emel{{ else }}Confirm email{{ end }}
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+
+                {{ if $ms }}
+                <p style="margin:24px 0 8px 0;font-size:13px;line-height:19px;color:#6B6C86;">
+                  Butang tidak berfungsi? Salin dan tampal pautan ini dalam pelayar anda:
+                </p>
+                {{ else }}
+                <p style="margin:24px 0 8px 0;font-size:13px;line-height:19px;color:#6B6C86;">
+                  Button not working? Copy and paste this link into your browser:
+                </p>
+                {{ end }}
+                <p style="margin:0;font-size:13px;line-height:19px;word-break:break-all;">
+                  <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email" target="_blank" style="color:#3B3FB6;text-decoration:underline;">{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email</a>
+                </p>
+
+                <hr style="border:none;border-top:1px solid #E3E3EE;margin:24px 0;" />
+
+                {{ if $ms }}
+                <p style="margin:0;font-size:13px;line-height:19px;color:#6B6C86;">
+                  Pautan ini sah untuk masa yang terhad dan hanya boleh digunakan sekali. Jika anda tidak
+                  mendaftar Famly, abaikan emel ini. Tiada akaun akan diaktifkan.
+                </p>
+                {{ else }}
+                <p style="margin:0;font-size:13px;line-height:19px;color:#6B6C86;">
+                  This link works for a limited time and can only be used once. If you didn't sign up for
+                  Famly, you can ignore this email. No account will be activated.
+                </p>
+                {{ end }}
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td align="center" style="padding:20px 8px 0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#8A8BA3;">
+                {{ if $ms }}Emel ini dihantar oleh Famly kerana alamat ini digunakan untuk mendaftar akaun.{{ else }}You received this email because this address was used to create a Famly account.{{ end }}<br />
+                <a href="https://famlytechnologies.com/privacy.html" target="_blank" style="color:#8A8BA3;text-decoration:underline;">{{ if $ms }}Dasar Privasi{{ else }}Privacy Policy{{ end }}</a>
+                &nbsp;·&nbsp;
+                <a href="mailto:admin@famlytechnologies.com" style="color:#8A8BA3;text-decoration:underline;">admin@famlytechnologies.com</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

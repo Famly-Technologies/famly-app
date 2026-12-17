@@ -8,7 +8,7 @@ import { canEditOwnedRecord } from '@/features/family/permissions';
 import { useInvalidate } from '@/hooks/queries';
 import { useAction } from '@/hooks/useAction';
 import { confirmAction } from '@/lib/confirm';
-import { isDateString, klDateOf } from '@/lib/dates';
+import { addDays, diffDays, isDateString, klDateOf } from '@/lib/dates';
 import { qk } from '@/lib/query';
 import { useCurrentFamily } from '@/providers/FamilyProvider';
 import { useI18n } from '@/providers/I18nProvider';
@@ -36,9 +36,12 @@ export default function EventDetailScreen() {
   const firstDate = klDateOf(e.starts_at);
   // For a recurring occurrence, shift the end date by the same offset as the start.
   const multiDay = endDate !== firstDate;
+  const shownEnd = addDays(shownDate, diffDays(firstDate, endDate));
   const when = e.all_day
-    ? `${formatDate(shownDate, 'long')}${multiDay ? ` – ${formatDate(endDate, 'long')}` : ''} · ${t('calendar.allDayLabel')}`
-    : `${formatDate(shownDate, 'long')} · ${t('calendar.timeRange', { start: formatTime(e.starts_at), end: formatTime(e.ends_at) })}`;
+    ? `${formatDate(shownDate, 'long')}${multiDay ? ` – ${formatDate(shownEnd, 'long')}` : ''} · ${t('calendar.allDayLabel')}`
+    : multiDay
+      ? t('calendar.timeRange', { start: `${formatDate(shownDate, 'long')}, ${formatTime(e.starts_at)}`, end: `${formatDate(shownEnd, 'long')}, ${formatTime(e.ends_at)}` })
+      : `${formatDate(shownDate, 'long')} · ${t('calendar.timeRange', { start: formatTime(e.starts_at), end: formatTime(e.ends_at) })}`;
 
   const onDelete = async () => {
     const ok = await confirmAction({

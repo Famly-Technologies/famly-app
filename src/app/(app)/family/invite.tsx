@@ -1,12 +1,13 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
-import { StyleSheet, Share, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button, Card, EmptyState, ErrorState, IconButton, Screen, SectionHeader, SkeletonList, Text, useToast } from '@/components/ui';
 import { useInvalidate, useInvitations } from '@/hooks/queries';
 import { useAction } from '@/hooks/useAction';
 import { confirmAction } from '@/lib/confirm';
 import { env } from '@/lib/env';
+import { shareText } from '@/lib/share';
 import { klDateOf } from '@/lib/dates';
 import { useCurrentFamily } from '@/providers/FamilyProvider';
 import { useI18n } from '@/providers/I18nProvider';
@@ -24,7 +25,7 @@ export default function InviteScreen() {
   const { familyId, isAdmin, family } = useCurrentFamily();
   const invites = useInvitations(isAdmin);
   const invalidate = useInvalidate();
-  const { show } = useToast();
+  const { show, showError } = useToast();
   const { busy, run } = useAction();
 
   if (!isAdmin) {
@@ -35,14 +36,21 @@ export default function InviteScreen() {
     );
   }
 
-  const share = (code: string) =>
-    void Share.share({ message: t('family.shareMessage', { code: formatInviteCode(code), link: inviteLink(code) }), title: family.name }).catch(() => undefined);
+  const share = async (code: string) => {
+    const message = t('family.shareMessage', { code: formatInviteCode(code), link: inviteLink(code) });
+    const outcome = await shareText(message, family.name);
+    if (outcome === 'copied') show(t('family.inviteMessageCopied'));
+    if (outcome === 'failed') showError(new Error('share failed'));
+  };
 
   const create = () =>
     run(async () => {
       const inv = await createInvitation(familyId);
       await invalidate('invitations', 'activity');
-      share(inv.code);
+      // Browsers only open the share sheet straight from a tap, and this runs
+      // after a network call: on the web the new code simply appears in the
+      // list below with its own Share button.
+      if (Platform.OS !== 'web') await share(inv.code);
     });
 
   const revoke = async (id: string) => {
@@ -93,7 +101,7 @@ export default function InviteScreen() {
                 {t('family.usesLeft', { count: inv.max_uses - inv.use_count, date: formatDate(klDateOf(inv.expires_at), 'short') })}
               </Text>
               <View style={styles.actions}>
-                <Button title={t('common.share')} icon="share-outline" size="sm" onPress={() => share(inv.code)} />
+                <Button title={t('common.share')} icon="share-outline" size="sm" onPress={() => void share(inv.code)} />
                 <Button
                   title={t('common.copy')}
                   icon="copy-outline"

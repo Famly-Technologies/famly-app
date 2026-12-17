@@ -6,7 +6,7 @@ import { categoryDef } from '@/constants/categories';
 import { billStatus, daysUntil, type BillStatus } from '@/features/bills/recurrence';
 import type { Occurrence } from '@/features/calendar/recurrence';
 import { summarizeExpense } from '@/features/expenses/settlement';
-import { todayKL } from '@/lib/dates';
+import { klDateOf, todayKL } from '@/lib/dates';
 import { formatSen } from '@/lib/money';
 import { useFamily } from '@/providers/FamilyProvider';
 import { useI18n } from '@/providers/I18nProvider';
@@ -159,12 +159,19 @@ export function BillCard({ bill, onPress, onMarkPaid }: { bill: BillRow; onPress
 }
 
 export function EventRow({ occurrence, onPress }: { occurrence: Occurrence; onPress: () => void }) {
-  const { t, formatTime, formatRelativeDay } = useI18n();
+  const { t, formatTime, formatDate, formatRelativeDay } = useI18n();
   const { colors } = useAppTheme();
   const { member } = useFamily();
   const e = occurrence.event;
+  // Multi-day timed events show their end date, so a long event is not mistaken for a past one.
+  const endDate = klDateOf(occurrence.endsAt);
   const color = e.color ?? colors.primary;
-  const time = e.all_day ? t('calendar.allDayLabel') : `${formatTime(occurrence.startsAt)} – ${formatTime(occurrence.endsAt)}`;
+  const time = e.all_day
+    ? t('calendar.allDayLabel')
+    : t('calendar.timeRange', {
+        start: formatTime(occurrence.startsAt),
+        end: endDate === occurrence.date ? formatTime(occurrence.endsAt) : `${formatDate(endDate, 'dayMonth')}, ${formatTime(occurrence.endsAt)}`,
+      });
   const participants = 'participantIds' in e ? ((e as { participantIds: string[] }).participantIds ?? []) : [];
   return (
     <Row onPress={onPress} label={`${e.title}, ${formatRelativeDay(occurrence.date, todayKL())}, ${time}`}>

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { toAppError } from '@/lib/errors';
@@ -55,9 +55,9 @@ function ToastView({ toast, onDone }: { toast: ToastState; onDone: () => void })
 
   useEffect(() => {
     const seq = Animated.sequence([
-      Animated.timing(anim, { toValue: 1, duration: 200, useNativeDriver: true }),
+      Animated.timing(anim, { toValue: 1, duration: 200, useNativeDriver: Platform.OS !== 'web' }),
       Animated.delay(toast.kind === 'error' ? 3800 : 2400),
-      Animated.timing(anim, { toValue: 0, duration: 200, useNativeDriver: true }),
+      Animated.timing(anim, { toValue: 0, duration: 200, useNativeDriver: Platform.OS !== 'web' }),
     ]);
     seq.start(({ finished }) => finished && onDone());
     return () => seq.stop();

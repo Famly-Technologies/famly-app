@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Animated, StyleSheet, View, type DimensionValue } from 'react-native';
+import { ActivityIndicator, Animated, Platform, StyleSheet, View, type DimensionValue } from 'react-native';
 
 import type { IconName } from '@/constants/categories';
 import { toAppError } from '@/lib/errors';
@@ -82,8 +82,8 @@ export function Skeleton({ height = 16, width = '100%', style }: { height?: numb
   useEffect(() => {
     const anim = Animated.loop(
       Animated.sequence([
-        Animated.timing(opacity, { toValue: 1, duration: 700, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0.5, duration: 700, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 1, duration: 700, useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(opacity, { toValue: 0.5, duration: 700, useNativeDriver: Platform.OS !== 'web' }),
       ]),
     );
     anim.start();

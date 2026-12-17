@@ -1,6 +1,5 @@
 import { isRunningInExpoGo } from 'expo';
 import { Platform } from 'react-native';
-import Purchases, { PURCHASES_ERROR_CODE, type PurchasesError } from 'react-native-purchases';
 
 import { env } from '@/lib/env';
 import { AppError, toAppError, unwrap } from '@/lib/errors';
@@ -8,6 +7,8 @@ import { supabase } from '@/lib/supabase';
 import type { BillingPeriod } from '@/types/database';
 
 import { PLUS_PRICING } from './entitlements';
+import { Purchases, PURCHASES_ERROR_CODE, type PurchasesError } from './rcNative';
+import { webBilling } from './webBilling';
 
 /**
  * Billing provider abstraction.
@@ -20,13 +21,15 @@ import { PLUS_PRICING } from './entitlements';
  * - `revenuecat`: iOS/Android builds with a RevenueCat key (a Test Store key in
  *   development builds, or the platform key). After the store flow it asks the
  *   server (supabase/functions/revenuecat-sync) to re-read RevenueCat.
- * - `unavailable` (default): no RevenueCat key, web, or Expo Go.
+ * - `revenuecat` on web: RevenueCat Web Billing (Stripe checkout) when
+ *   EXPO_PUBLIC_REVENUECAT_WEB_KEY is set. Same customer (the family) and the
+ *   same server sync as the stores. See webBilling.web.ts.
+ * - `unavailable` (default): no RevenueCat key for this platform, or Expo Go.
  * - `mock`: development only. Requires a __DEV__ build, the
  *   EXPO_PUBLIC_ENABLE_MOCK_BILLING flag AND app_config.allow_mock_billing on
  *   the server, which refuses otherwise. Never enable it in production.
- */
-/**
- * completed: the server now records Plus. pending: the store took the payment but
+ *
+ * Outcome — completed: the server now records Plus. pending: the store took the payment but
  * the server has not confirmed it yet. cancelled: the user closed the store sheet.
  */
 export type PurchaseOutcome = 'completed' | 'pending' | 'cancelled';
@@ -148,9 +151,32 @@ const revenueCatProvider: BillingProvider = {
   },
 };
 
-/** True when this build uses RevenueCat (iOS/Android build with a key). */
+/** RevenueCat Web Billing on the web / PWA build. Checkout is Stripe, hosted by RevenueCat. */
+const webBillingProvider: BillingProvider = {
+  id: 'revenuecat',
+  canPurchase: true,
+  async purchase(familyId, period) {
+    if (!webBilling) throw new AppError('BILLING_UNAVAILABLE');
+    let result: 'purchased' | 'cancelled';
+    try {
+      result = await webBilling.purchase(familyId, PLUS_PRICING[period].productId);
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      throw toAppError(error).code === 'NETWORK' ? toAppError(error) : new AppError('PURCHASE_FAILED', error);
+    }
+    if (result === 'cancelled') return 'cancelled';
+    return syncWithServer(familyId);
+  },
+  async restore(familyId) {
+    // Web subscriptions live on the RevenueCat customer (the family): nothing to
+    // restore on the device, so just ask the server to re-read it.
+    return syncWithServer(familyId);
+  },
+};
+
+/** True when this build uses RevenueCat (iOS/Android with a store key, or web with a Web Billing key). */
 export function canSyncSubscription(): boolean {
-  return !!revenueCatApiKey();
+  return !!revenueCatApiKey() || !!webBilling;
 }
 
 /**
@@ -164,12 +190,21 @@ export async function syncSubscription(familyId: string): Promise<void> {
 
 export function getBillingProvider(): BillingProvider {
   if (revenueCatApiKey()) return revenueCatProvider;
+  if (webBilling) return webBillingProvider;
   return env.enableMockBilling ? mockProvider : unavailableProvider;
 }
 
-/** Store page where users manage or cancel auto-renewing subscriptions. */
-export function manageSubscriptionsUrl(): string | null {
+/**
+ * Page where the user manages or cancels the family's auto-renewing subscription:
+ * the store's subscriptions page on iOS/Android, RevenueCat's customer portal on web.
+ */
+export async function manageSubscriptionsUrl(familyId: string): Promise<string | null> {
   if (Platform.OS === 'ios') return 'https://apps.apple.com/account/subscriptions';
   if (Platform.OS === 'android') return 'https://play.google.com/store/account/subscriptions';
-  return null;
+  if (!webBilling) return null;
+  try {
+    return await webBilling.managementUrl(familyId);
+  } catch (error) {
+    throw toAppError(error).code === 'NETWORK' ? toAppError(error) : new AppError('BILLING_UNAVAILABLE', error);
+  }
 }

@@ -4,8 +4,39 @@
     {
       "name": "famly-web",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["expo", "start", "--web", "--port", "8081"],
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8081"
+      ],
       "port": 8081
+    },
+    {
+      "name": "famly-web-prod",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "serve",
+        "-s",
+        "-l",
+        "5080",
+        "dist"
+      ],
+      "port": 5080
+    },
+    {
+      "name": "famly-website",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "serve",
+        "-l",
+        "5055",
+        "../famly-website"
+      ],
+      "port": 5055
     }
   ]
 }

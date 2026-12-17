@@ -63,7 +63,9 @@ Limits live in `public.family_entitlements()` (SQL) and are mirrored in
    with a monthly and an annual package.
 4. **Project settings → API keys**: create a **secret** key (v1). Store it only
    on the server: `npx supabase secrets set REVENUECAT_SECRET_KEY=...`, then
-   `npx supabase functions deploy revenuecat-sync`.
+   `npx supabase functions deploy revenuecat-sync`. While testing, also set
+   `REVENUECAT_ALLOW_TEST_STORE=true`: without it the server ignores Test Store
+   purchases, so a leaked Test Store key cannot unlock Plus.
 5. Put the Test Store key in `.env` as `EXPO_PUBLIC_REVENUECAT_TEST_STORE_KEY`.
    It is a public SDK key, but must never ship: the SDK crashes on purpose if a
    Test Store key runs in a release build, and `env.ts` ignores it outside `__DEV__`.
@@ -90,7 +92,9 @@ The dev-only `mock` provider is only used when no RevenueCat key is set.
 2. **RevenueCat**: add the iOS and Android apps, import the store products into
    the same entitlement and offering, and set `EXPO_PUBLIC_REVENUECAT_IOS_KEY` /
    `_ANDROID_KEY` as EAS environment variables for store builds (local `.env` is
-   not uploaded to EAS). Remove the Test Store key from release configuration.
+   not uploaded to EAS). Remove the Test Store key from release configuration
+   and run `npx supabase secrets unset REVENUECAT_ALLOW_TEST_STORE`; the next sync
+   then returns Test Store families to Free.
 3. **Webhook**: deploy `supabase/functions/revenuecat-webhook`
    (`--no-verify-jwt`). In RevenueCat → Integrations → Webhooks, set the URL to
    `https://<ref>.functions.supabase.co/revenuecat-webhook` and an Authorization
@@ -103,6 +107,48 @@ The dev-only `mock` provider is only used when no RevenueCat key is set.
    - Handle `TRANSFER` events. With RevenueCat's transfer behavior, restoring
      a store purchase in another family moves it there; the old family keeps
      Plus until its row is next synced or expires.
+
+### Web / PWA: RevenueCat Web Billing (Stripe)
+
+The web build sells Plus through RevenueCat Web Billing. RevenueCat hosts the
+Stripe checkout. The app holds only a **public** Web Billing key and never a
+Stripe key. The RevenueCat customer is still the family id, so one
+subscription covers the family on every platform, and the same server sync
+and webhook record it. `supabase/functions` does not need any changes.
+
+Code: `src/features/subscription/webBilling.web.ts` (web only) and
+`webBilling.ts` (native stand-in), wired in `provider.ts`.
+
+Setup:
+
+1. Create a Stripe account (Malaysia) and complete activation: business
+   details, bank account and statement descriptor.
+2. RevenueCat → *Apps and providers* → add a **Web Billing** app. Connect Stripe
+   through the RevenueCat Stripe App. Only the RevenueCat project owner can do
+   this. Set the default currency to MYR.
+3. Create Web Billing products with the **same identifiers**:
+   - `famly_plus_monthly`: 1 month, RM12.90
+   - `famly_plus_yearly`: 1 year, RM99.90
+
+   Prices cannot be edited once they are created.
+4. Attach both products to the `famly_plus` entitlement. Add them as packages
+   in the **current** offering.
+5. Put the Web Billing **public** API key in `EXPO_PUBLIC_REVENUECAT_WEB_KEY`
+   for the web build.
+   - Use the sandbox key with Stripe test cards while testing.
+   - Use the production key for the live site.
+   - Never deploy the sandbox key to the live site.
+6. Taxes: decide on SST registration and configure tax collection in the
+   RevenueCat/Stripe tax settings with your accountant.
+
+Behaviour:
+
+- **Restore** on web only asks the server to re-read RevenueCat. Nothing is
+  stored on the device.
+- **Manage subscription** opens RevenueCat's customer portal. Customers can
+  cancel there, update their card and download receipts. If the family
+  subscribed through the App Store or Google Play, it opens that store's page
+  instead.
 
 ## Store policy requirements (iOS & Android)
 

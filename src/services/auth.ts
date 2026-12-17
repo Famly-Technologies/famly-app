@@ -4,9 +4,13 @@ import { toAppError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import type { Language } from '@/types/database';
 
-/** Deep link that Supabase redirects to after email verification / reset. */
-export function authCallbackUrl(next?: 'reset-password'): string {
-  return Linking.createURL('auth-callback', next ? { queryParams: { next } } : undefined);
+/**
+ * Where links in auth emails land. It must carry NO query string: the email
+ * templates append `?token_hash=...&type=...` to `{{ .RedirectTo }}`, and the
+ * `type` (email / recovery) tells /auth-callback what to do next.
+ */
+export function authCallbackUrl(): string {
+  return Linking.createURL('auth-callback');
 }
 
 export async function signIn(email: string, password: string) {
@@ -39,7 +43,7 @@ export async function resendVerification(email: string) {
 
 export async function sendPasswordReset(email: string) {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-    redirectTo: authCallbackUrl('reset-password'),
+    redirectTo: authCallbackUrl(),
   });
   // Do not reveal whether the account exists (avoid account enumeration).
   if (error && toAppError(error).code === 'RATE_LIMITED') throw toAppError(error);
@@ -50,7 +54,20 @@ export async function updatePassword(password: string) {
   if (error) throw toAppError(error);
 }
 
-/** Exchanges the PKCE `code` from a verification / recovery deep link. */
+export type EmailLinkType = 'email' | 'recovery';
+
+/**
+ * Verifies the one-time `token_hash` from a sign-up or password-reset email.
+ * Unlike a PKCE `code`, it does not need a secret stored in the browser that
+ * asked for the email, so the link works on any device or browser (for
+ * example requested in the PWA, opened from the Gmail app). Still single use.
+ */
+export async function verifyEmailLink(tokenHash: string, type: EmailLinkType) {
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+  if (error) throw toAppError(error);
+}
+
+/** Exchanges a PKCE `code` (links sent before the token_hash templates). */
 export async function exchangeAuthCode(code: string) {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) throw toAppError(error);

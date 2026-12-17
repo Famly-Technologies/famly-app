@@ -15,7 +15,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-import { billingPeriodOf, json, UUID_RE } from '../_shared/plans.ts';
+import { billingPeriodOf, isBlockedTestStore, json, UUID_RE } from '../_shared/plans.ts';
 
 interface RcEntitlement {
   expires_date?: string | null;
@@ -24,6 +24,7 @@ interface RcEntitlement {
 }
 
 interface RcSubscription {
+  store?: string | null;
   unsubscribe_detected_at?: string | null;
   billing_issues_detected_at?: string | null;
 }
@@ -89,8 +90,9 @@ Deno.serve(async (req) => {
   }
   const info = (await rc.json()) as RcSubscriberResponse;
   const ent = info.subscriber?.entitlements?.[entitlementId];
+  const entSub = ent?.product_identifier ? info.subscriber?.subscriptions?.[ent.product_identifier] : undefined;
   const now = Date.now();
-  const active = !!ent && (ent.expires_date === null || isFuture(ent.expires_date, now) || isFuture(ent.grace_period_expires_date, now));
+  const active = !!ent && !isBlockedTestStore(entSub?.store) && (ent.expires_date === null || isFuture(ent.expires_date, now) || isFuture(ent.grace_period_expires_date, now));
 
   const { data: existing, error: existingError } = await admin.from('subscriptions').select('plan, provider').eq('family_id', familyId).maybeSingle();
   if (existingError) {
@@ -102,7 +104,7 @@ Deno.serve(async (req) => {
   if (active && ent) {
     const period = billingPeriodOf(ent.product_identifier);
     if (!period) return json(200, { plan: existing?.plan ?? 'FREE', ignored: 'unknown_product' });
-    const sub = ent.product_identifier ? info.subscriber?.subscriptions?.[ent.product_identifier] : undefined;
+    const sub = entSub;
     const inGrace = !!sub?.billing_issues_detected_at || (!isFuture(ent.expires_date, now) && ent.expires_date !== null);
     patch = {
       family_id: familyId,

@@ -14,6 +14,17 @@ export function billingPeriodOf(productId: string | null | undefined): 'MONTHLY'
   return PRODUCTS[productId.split(':')[0]];
 }
 
+/**
+ * RevenueCat Test Store purchases are simulated (no money changes hands). They
+ * must never unlock Plus on a production server, so they are ignored unless the
+ * REVENUECAT_ALLOW_TEST_STORE secret is "true" (set it only while testing).
+ * Matches "TEST_STORE" (webhooks) and "test_store" (REST API).
+ */
+export function isBlockedTestStore(store: string | null | undefined): boolean {
+  if (!store || store.toLowerCase().replace(/[^a-z]/g, '') !== 'teststore') return false;
+  return Deno.env.get('REVENUECAT_ALLOW_TEST_STORE') !== 'true';
+}
+
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function json(status: number, body: Record<string, unknown>): Response {

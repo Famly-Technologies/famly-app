@@ -136,7 +136,7 @@ export function BillForm({ bill, onSaved }: { bill: BillRow | null; onSaved: (id
           onChange={(v) => reminderDays.field.onChange(Number(v))}
           options={REMINDER_DAYS.map((d) => ({
             value: String(d),
-            label: d === 0 ? t('bills.remindOnDay') : t('bills.remindDaysBefore', { count: d }),
+            label: d === 0 ? t('bills.remindOnDayShort') : t('bills.remindDaysBeforeShort', { count: d }),
           }))}
         />
       ) : null}

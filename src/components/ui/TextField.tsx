@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import type { IconName } from '@/constants/categories';
 import { currencySymbol } from '@/lib/money';
@@ -97,6 +97,7 @@ export function TextField({
           style={[
             styles.input,
             typography.body,
+            Platform.OS === 'web' ? styles.webInput : null,
             { color: colors.text, textAlignVertical: multiline ? 'top' : 'center', paddingTop: multiline ? spacing.md : 0 },
             style,
           ]}
@@ -131,6 +132,9 @@ export function MoneyField({ currency = 'MYR', ...props }: TextFieldProps & { cu
 
 const styles = StyleSheet.create({
   wrapper: { gap: spacing.xs + 2 },
+  // iOS Safari zooms the whole page into any focused input under 16px and stays zoomed.
+  // 16px stops that without disabling pinch-zoom for people who need it.
+  webInput: { fontSize: 16, lineHeight: 22 },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   field: {
     flexDirection: 'row',

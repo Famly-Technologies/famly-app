@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Badge, Button, Card, Text } from '@/components/ui';
+import { Badge, Card, Text } from '@/components/ui';
 import type { IconName } from '@/constants/categories';
 import { useFamily } from '@/providers/FamilyProvider';
 import { useI18n } from '@/providers/I18nProvider';
@@ -58,7 +58,14 @@ export function PlusBanner({ compact = false, style }: { compact?: boolean; styl
           </View>
         ))}
       </View>
-      <Button title={t('subscription.seePlus')} icon="sparkles" size="sm" onPress={openSubscription} />
+      {/* Looks like a button but is part of the pressable card: a real Button here
+          would nest <button> inside <button> on web (invalid HTML, hydration error). */}
+      <View style={[styles.cta, { backgroundColor: colors.primary }]}>
+        <Ionicons name="sparkles" size={16} color={colors.onPrimary} />
+        <Text variant="label" style={{ color: colors.onPrimary }}>
+          {t('subscription.seePlus')}
+        </Text>
+      </View>
     </Card>
   );
 }
@@ -95,6 +102,7 @@ const styles = StyleSheet.create({
   bannerHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   bannerIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   benefits: { gap: spacing.sm },
+  cta: { minHeight: 36, borderRadius: radius.lg, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
   benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   hint: {
     flexDirection: 'row',

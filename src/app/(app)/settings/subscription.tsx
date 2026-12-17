@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { Badge, Button, Card, Divider, Screen, SectionHeader, SegmentedControl, Text, useToast } from '@/components/ui';
 import { PLUS_PRICING, subscriptionDisplayState, yearlySavingsPercent } from '@/features/subscription/entitlements';
@@ -31,7 +31,6 @@ export default function SubscriptionScreen() {
   const provider = getBillingProvider();
   const state = subscriptionDisplayState(subscription);
   const endDate = subscription?.current_period_end ? formatDate(klDateOf(subscription.current_period_end), 'long') : '';
-  const manageUrl = manageSubscriptionsUrl();
   const isPlus = state === 'active' || state === 'cancelling';
 
   // Entitlements are always re-read from the server after any billing action.
@@ -41,6 +40,14 @@ export default function SubscriptionScreen() {
     show(t(outcome === 'completed' ? 'subscription.plusActive' : 'subscription.purchasePending'));
   };
   const purchase = (p: BillingPeriod) => run(async () => afterBilling(await provider.purchase(familyId, p)));
+  // Web: RevenueCat's customer portal (or the store, if the family subscribed in an app).
+  const canManage = isPlus && subscription?.provider !== 'MOCK' && (Platform.OS !== 'web' || provider.canPurchase);
+  const openManage = () =>
+    run(async () => {
+      const url = await manageSubscriptionsUrl(familyId);
+      if (url) await Linking.openURL(url);
+      else show(t('subscription.manageElsewhere'));
+    });
 
   return (
     <Screen>
@@ -125,8 +132,8 @@ export default function SubscriptionScreen() {
           {!isPlus && provider.id !== 'mock' ? (
             <Button title={t('subscription.subscribe')} icon="sparkles" size="lg" fullWidth loading={busy} disabled={!provider.canPurchase} onPress={() => void purchase(period)} />
           ) : null}
-          {isPlus && subscription?.provider !== 'MOCK' && manageUrl ? (
-            <Button title={t('subscription.manage')} variant="outline" fullWidth onPress={() => void Linking.openURL(manageUrl)} />
+          {canManage ? (
+            <Button title={t('subscription.manage')} variant="outline" fullWidth loading={busy} onPress={() => void openManage()} />
           ) : null}
           {provider.id !== 'mock' ? (
             <Button
@@ -137,8 +144,12 @@ export default function SubscriptionScreen() {
               onPress={() =>
                 void run(async () => {
                   const outcome = await provider.restore(familyId);
-                  if (outcome === 'completed') await afterBilling(outcome);
-                  else await refresh();
+                  if (outcome === 'completed') {
+                    await afterBilling(outcome);
+                  } else {
+                    await refresh();
+                    show(t('subscription.restoreNone'));
+                  }
                 })
               }
             />
@@ -172,7 +183,7 @@ export default function SubscriptionScreen() {
       ) : null}
 
       <Text variant="caption" tone="subtle" style={styles.mt}>
-        {t('subscription.billingNote')}
+        {t(Platform.OS === 'web' ? 'subscription.billingNoteWeb' : 'subscription.billingNote')}
       </Text>
     </Screen>
   );

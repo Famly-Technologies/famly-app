@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useRef } from 'react';
 import { useController, useForm, useWatch } from 'react-hook-form';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,7 +8,7 @@ import { MemberMultiPicker } from '@/components/app/Pickers';
 import { FormDateField, FormTextField, FormTimeField } from '@/components/form/FormFields';
 import { Button, Chip, ChipGroup, DateField, SwitchRow, Text } from '@/components/ui';
 import { useAction } from '@/hooks/useAction';
-import { addDays, klDateOf, klTimeOf, klToISO, todayKL, type DateString } from '@/lib/dates';
+import { addDays, diffDays, isDateString, klDateOf, klTimeOf, klToISO, todayKL, type DateString } from '@/lib/dates';
 import { eventSchema, type EventValues } from '@/lib/validation';
 import { useCurrentFamily } from '@/providers/FamilyProvider';
 import { useI18n } from '@/providers/I18nProvider';
@@ -76,6 +77,19 @@ export function EventForm({ event, initialDate, onSaved }: { event: EventWithPar
   const participants = useController({ control, name: 'participantIds' });
   const color = useController({ control, name: 'color' });
   const maxReminders = entitlements.max_event_reminders;
+
+  // Moving the start date moves the end date by the same number of days, so the
+  // event keeps its length. Without this, picking an earlier start left the end
+  // on the original day and silently created a multi-day event.
+  const prevStart = useRef(date);
+  useEffect(() => {
+    const prev = prevStart.current;
+    prevStart.current = date;
+    if (prev === date || !isDateString(prev) || !isDateString(date)) return;
+    const end = getValues('endDate');
+    if (!isDateString(end)) return;
+    setValue('endDate', addDays(end, diffDays(prev, date)), { shouldValidate: true });
+  }, [date, getValues, setValue]);
 
   const toggleReminder = (m: number) => {
     const current = reminders.field.value;

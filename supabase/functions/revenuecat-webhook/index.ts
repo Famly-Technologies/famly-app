@@ -12,7 +12,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-import { billingPeriodOf, json, UUID_RE } from '../_shared/plans.ts';
+import { billingPeriodOf, isBlockedTestStore, json, UUID_RE } from '../_shared/plans.ts';
 
 
 interface RevenueCatEvent {
@@ -50,6 +50,8 @@ Deno.serve(async (req) => {
     return json(400, { error: 'invalid_json' });
   }
 
+  if (isBlockedTestStore(event.store)) return json(200, { ignored: 'test_store' });
+
   const familyId = [event.app_user_id, event.original_app_user_id].find((v) => typeof v === 'string' && UUID_RE.test(v));
   if (!familyId) return json(200, { ignored: 'no_family_id' }); // anonymous ids etc.
 
@@ -57,7 +59,12 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
 
-  const { data: family } = await supabase.from('families').select('id').eq('id', familyId).maybeSingle();
+  const { data: family, error: familyError } = await supabase.from('families').select('id').eq('id', familyId).maybeSingle();
+  if (familyError) {
+    // 500 so RevenueCat retries the event instead of dropping it.
+    console.error('family lookup failed', familyError.code);
+    return json(500, { error: 'db_error', code: familyError.code });
+  }
   if (!family) return json(200, { ignored: 'unknown_family' });
 
   const period = billingPeriodOf(event.product_id);

@@ -8,7 +8,7 @@ import { useAppTheme } from '@/providers/ThemeProvider';
 // Opening a screen directly (web refresh, deep link, notification tap) still
 // puts the tabs underneath it, so the header back button always has somewhere
 // to go.
-export const unstable_settings = { initialRouteName: '(tabs)' };
+export const unstable_settings = { anchor: '(tabs)' };
 
 export default function AppLayout() {
   const { family, userId } = useFamily();
@@ -71,6 +71,7 @@ function AppShell() {
       <Stack.Screen name="settings/notifications" options={{ title: t('notifications.title') }} />
       <Stack.Screen name="settings/subscription" options={{ title: t('subscription.title') }} />
       <Stack.Screen name="settings/password" options={{ title: t('settings.changePassword') }} />
+      <Stack.Screen name="settings/feedback" options={{ title: t('feedback.title') }} />
       <Stack.Screen name="settings/delete-account" options={{ title: t('settings.deleteAccount') }} />
 
       <Stack.Screen name="activity" options={{ title: t('activity.title') }} />

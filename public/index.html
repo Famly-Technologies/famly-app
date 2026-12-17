@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Kewangan keluarga dalam satu ruang: perbelanjaan, bil, senarai beli-belah dan kalendar keluarga." />
+
+    <!-- PWA: installable on Android/desktop (manifest) and iOS (apple-* tags). -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#F6F6FB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14153F" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Famly" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <script>
+      // Chrome fires `beforeinstallprompt` once, often before the app bundle has loaded.
+      // Keep it so the in-app "Install app" button can show the native dialog later.
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__famlyInstallPrompt = e;
+        window.dispatchEvent(new Event('famly:installable'));
+      });
+    </script>
+
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript> Famly memerlukan JavaScript. / Famly needs JavaScript to run. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  </body>
+</html>

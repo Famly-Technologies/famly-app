@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { InstallAppButton } from '@/components/app/InstallApp';
 import { Tip } from '@/components/app/Tip';
 import { PlusBanner } from '@/components/app/Plus';
 import { HomeGoals } from '@/components/goals/HomeGoals';
@@ -56,7 +57,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone: 'her
 export default function Home() {
   const { t } = useI18n();
   const { colors } = useAppTheme();
-  const { family, profile, members, userId, canSeeFinance, subscription } = useCurrentFamily();
+  const { family, profile, members, userId, canSeeFinance, entitlements } = useCurrentFamily();
   const invalidate = useInvalidate();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -106,10 +107,12 @@ export default function Home() {
               <Text variant="heading" numberOfLines={1} style={styles.shrink}>
                 {family.name}
               </Text>
-              {subscription?.plan === 'PLUS' ? <Badge label="PLUS" tone="plus" icon="star" /> : null}
+              {/* Server entitlements, not the raw row: an expired subscription row still says PLUS. */}
+              {entitlements.plan === 'PLUS' ? <Badge label="PLUS" tone="plus" icon="star" /> : null}
             </View>
           </View>
         </Pressable>
+        <InstallAppButton />
         <IconButton icon="settings-outline" accessibilityLabel={t('settings.title')} onPress={() => router.push('/settings')} filled />
       </View>
 

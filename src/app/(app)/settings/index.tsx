@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { InstallAppRow } from '@/components/app/InstallApp';
 import { PlusBanner } from '@/components/app/Plus';
 import { Avatar, Badge, Card, Divider, ListRow, Screen, SectionHeader, SegmentedControl, Text, useToast } from '@/components/ui';
 import { useTips } from '@/features/tips/useTips';
@@ -107,6 +108,9 @@ export default function SettingsScreen() {
         <ListRow icon="person-outline" title={t('settings.editProfile')} chevron onPress={() => router.push('/settings/profile')} />
         <Divider />
         <ListRow icon="notifications-outline" title={t('settings.notifications')} chevron onPress={() => router.push('/settings/notifications')} />
+        <Divider />
+        <InstallAppRow />
+        <ListRow icon="chatbubbles-outline" title={t('feedback.title')} subtitle={t('feedback.rowSubtitle')} chevron onPress={() => router.push('/settings/feedback')} />
         <Divider />
         <ListRow
           icon="bulb-outline"

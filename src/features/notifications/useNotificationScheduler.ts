@@ -15,14 +15,17 @@ import { klDateOf, todayKL } from '@/lib/dates';
 
 import { planReminders, type PlannedReminder } from './planner';
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: false,
-    shouldSetBadge: false,
-  }),
-});
+// Web has no local/push notification handling in expo-notifications (it only warns).
+if (Platform.OS !== 'web') {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+}
 
 const ID_PREFIX = 'famly-';
 
@@ -92,7 +95,8 @@ async function reschedule(planned: PlannedReminder[], i18n: I18nValue) {
 /** Registers this device's Expo push token for server-sent notifications. */
 async function registerPushToken() {
   const projectId = env.easProjectId || (Constants.expoConfig?.extra?.eas as { projectId?: string } | undefined)?.projectId;
-  if (!Device.isDevice || !projectId) return; // Requires an EAS project + physical device.
+  // Requires an EAS project + physical device. Web has no Expo push tokens.
+  if (Platform.OS === 'web' || !Device.isDevice || !projectId) return;
   try {
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
     await supabase.rpc('register_push_token', { p_token: token, p_platform: Platform.OS });

@@ -8,7 +8,7 @@
     "scheme": "famly",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.famly.app",
       "supportsTablet": false,
       "infoPlist": {
@@ -19,8 +19,7 @@
       "adaptiveIcon": {
         "backgroundColor": "#2E31A0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundImage": "./assets/images/android-icon-background.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.famly.app"

@@ -73,7 +73,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     }
   }, [preferred, setLanguage]);
 
-  useSubscriptionAutoSync(familyId);
+  useSubscriptionAutoSync(familyId, subscriptionQ.data?.provider);
 
   const members = useMemo(() => membersQ.data ?? [], [membersQ.data]);
   const role = membershipQ.data?.role ?? null;

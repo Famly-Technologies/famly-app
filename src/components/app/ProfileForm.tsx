@@ -1,18 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useController, useForm, useWatch } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
 import { FormTextField } from '@/components/form/FormFields';
-import { Button, ChipGroup, Text, TextField, useToast } from '@/components/ui';
+import { Button, ChipGroup, Text, useToast } from '@/components/ui';
 import { APP_TIMEZONE } from '@/lib/dates';
 import { qk } from '@/lib/query';
 import { profileSchema, type ProfileValues } from '@/lib/validation';
 import { useI18n } from '@/providers/I18nProvider';
+import { useAppTheme } from '@/providers/ThemeProvider';
 import { updateProfile } from '@/services/profile';
 import { removeImages, uploadImage, type PickedImage } from '@/services/storage';
-import { spacing } from '@/theme/tokens';
+import { radius, spacing } from '@/theme/tokens';
 import type { ProfileRow } from '@/types/database';
 
 import { PhotoPicker } from './PhotoPicker';
@@ -83,15 +85,33 @@ export function ProfileForm({ profile, submitLabel, onSaved }: { profile: Profil
           ]}
         />
       </View>
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <TextField label={t('setup.currency')} value="MYR (RM)" editable={false} icon="cash-outline" />
-        </View>
-        <View style={styles.flex}>
-          <TextField label={t('setup.timezone')} value="Kuala Lumpur (GMT+8)" editable={false} icon="time-outline" />
-        </View>
-      </View>
+      {/* Fixed for now (Malaysia only): shown as information, not as inputs. */}
+      <FixedSettings
+        rows={[
+          { icon: 'cash-outline', label: t('setup.currency'), value: 'MYR (RM)' },
+          { icon: 'time-outline', label: t('setup.timezone'), value: 'Kuala Lumpur (GMT+8)' },
+        ]}
+      />
       <Button title={submitLabel} size="lg" onPress={() => void onSubmit()} loading={isSubmitting} fullWidth />
+    </View>
+  );
+}
+
+function FixedSettings({ rows }: { rows: { icon: 'cash-outline' | 'time-outline'; label: string; value: string }[] }) {
+  const { colors } = useAppTheme();
+  return (
+    <View style={[styles.fixed, { borderColor: colors.border }]}>
+      {rows.map((row) => (
+        <View key={row.label} style={styles.fixedRow}>
+          <Ionicons name={row.icon} size={18} color={colors.textMuted} />
+          <Text tone="muted" style={styles.fixedLabel}>
+            {row.label}
+          </Text>
+          <Text variant="bodyStrong" numberOfLines={1} style={styles.fixedValue}>
+            {row.value}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }
@@ -99,6 +119,8 @@ export function ProfileForm({ profile, submitLabel, onSaved }: { profile: Profil
 const styles = StyleSheet.create({
   form: { gap: spacing.lg },
   block: { gap: spacing.sm },
-  row: { flexDirection: 'row', gap: spacing.md },
-  flex: { flex: 1 },
+  fixed: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.md },
+  fixedRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  fixedLabel: { flexShrink: 0 },
+  fixedValue: { flex: 1, textAlign: 'right' },
 });

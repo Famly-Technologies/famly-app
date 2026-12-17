@@ -23,6 +23,8 @@ export const env = {
   revenueCatTestStoreKey: __DEV__ ? (process.env.EXPO_PUBLIC_REVENUECAT_TEST_STORE_KEY ?? '') : '',
   revenueCatIosKey: process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? '',
   revenueCatAndroidKey: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY ?? '',
+  /** RevenueCat Web Billing public key (web build only; payments processed by Stripe). */
+  revenueCatWebKey: process.env.EXPO_PUBLIC_REVENUECAT_WEB_KEY ?? '',
   easProjectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? '',
 } as const;
 

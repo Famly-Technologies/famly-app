@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -32,6 +33,9 @@ export default function Welcome() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
+  // Each slide is given the list's measured height: on web a horizontal list does not
+  // stretch its items, so the illustration sat at the top of an empty hero.
+  const [listHeight, setListHeight] = useState(0);
   const listRef = useRef<FlatList<Slide>>(null);
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -46,9 +50,7 @@ export default function Welcome() {
       <View style={[styles.hero, { backgroundColor: colors.hero, paddingTop: insets.top + spacing.md }]}>
         <View style={styles.topBar}>
           <View style={styles.brand}>
-            <View style={styles.logo}>
-              <Ionicons name="home" size={18} color={colors.hero} />
-            </View>
+            <Image source={require('@/assets/images/logo-mark.png')} style={styles.logo} contentFit="contain" accessibilityIgnoresInvertColors />
             <Text variant="heading" tone="hero">
               {t('common.appName')}
             </Text>
@@ -59,6 +61,8 @@ export default function Welcome() {
           ref={listRef}
           data={SLIDES}
           horizontal
+          style={styles.list}
+          onLayout={(e) => setListHeight(e.nativeEvent.layout.height)}
           pagingEnabled
           bounces={false}
           showsHorizontalScrollIndicator={false}
@@ -66,7 +70,7 @@ export default function Welcome() {
           scrollEventThrottle={16}
           keyExtractor={(s) => s.key}
           renderItem={({ item }) => (
-            <View style={[styles.slide, { width }]}>
+            <View style={[styles.slide, { width, height: listHeight || undefined }]}>
               <View style={styles.illustration}>
                 <View style={[styles.bubble, styles.bubbleA]}>
                   <Ionicons name={item.accents[0]} size={22} color="#FFFFFF" />
@@ -120,7 +124,8 @@ const styles = StyleSheet.create({
   hero: { flex: 1.1, borderBottomLeftRadius: radius.xxl + 8, borderBottomRightRadius: radius.xxl + 8, overflow: 'hidden' },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.xl },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  logo: { width: 32, height: 32, borderRadius: 10, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 34, height: 34 },
+  list: { flex: 1 },
   slide: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   illustration: { width: 240, height: 220, alignItems: 'center', justifyContent: 'center' },
   circle: { width: 150, height: 150, borderRadius: 75, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },

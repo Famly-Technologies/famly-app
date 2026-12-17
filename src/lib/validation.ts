@@ -248,3 +248,13 @@ export const eventSchema = z
     }
   });
 export type EventValues = z.infer<typeof eventSchema>;
+
+// ---------------------------------------------------------------------------
+// Feedback
+// ---------------------------------------------------------------------------
+export const feedbackSchema = z.object({
+  category: z.enum(['idea', 'bug', 'other']),
+  rating: z.number().int().min(1).max(5).nullable(),
+  message: requiredText(2000),
+});
+export type FeedbackValues = z.infer<typeof feedbackSchema>;

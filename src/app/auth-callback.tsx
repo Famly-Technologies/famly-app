@@ -6,29 +6,48 @@ import { Button, EmptyState, LoadingState } from '@/components/ui';
 import { useAuth } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { useAppTheme } from '@/providers/ThemeProvider';
-import { exchangeAuthCode } from '@/services/auth';
+import { type EmailLinkType, exchangeAuthCode, verifyEmailLink } from '@/services/auth';
 
 /**
- * Deep link target for Supabase email links (PKCE):
- *   famly://auth-callback?code=...            email verification
- *   famly://auth-callback?code=...&next=...   password recovery
+ * Landing page for links in Supabase auth emails:
+ *   /auth-callback?token_hash=...&type=email      sign-up confirmation
+ *   /auth-callback?token_hash=...&type=recovery   password reset
+ * token_hash links work in any browser or device. Older PKCE links
+ * (?code=...[&next=reset-password]) are still accepted.
  */
+function emailLinkType(type: string | undefined): EmailLinkType | null {
+  if (type === 'recovery') return 'recovery';
+  if (type === 'email' || type === 'signup') return 'email';
+  return null;
+}
+
 export default function AuthCallback() {
-  const params = useLocalSearchParams<{ code?: string; next?: string; error_description?: string }>();
+  const params = useLocalSearchParams<{
+    code?: string;
+    next?: string;
+    token_hash?: string;
+    type?: string;
+    error_description?: string;
+  }>();
   const { setRecovering } = useAuth();
   const { t } = useI18n();
   const { colors } = useAppTheme();
   const [exchangeFailed, setExchangeFailed] = useState(false);
   const handled = useRef(false);
-  const code = typeof params.code === 'string' && !params.error_description ? params.code : null;
-  const failed = code === null || exchangeFailed;
+  const tokenHash = typeof params.token_hash === 'string' ? params.token_hash : null;
+  const linkType = emailLinkType(params.type);
+  const code = typeof params.code === 'string' ? params.code : null;
+  const valid = !params.error_description && ((tokenHash !== null && linkType !== null) || code !== null);
+  const failed = !valid || exchangeFailed;
 
   useEffect(() => {
-    if (handled.current || !code) return;
+    if (handled.current || !valid) return;
     handled.current = true;
-    exchangeAuthCode(code)
+    const recovery = tokenHash && linkType ? linkType === 'recovery' : params.next === 'reset-password';
+    const verify = tokenHash && linkType ? verifyEmailLink(tokenHash, linkType) : exchangeAuthCode(code as string);
+    verify
       .then(() => {
-        if (params.next === 'reset-password') {
+        if (recovery) {
           setRecovering(true);
           router.replace('/reset-password');
         } else {
@@ -36,7 +55,7 @@ export default function AuthCallback() {
         }
       })
       .catch(() => setExchangeFailed(true));
-  }, [code, params.next, setRecovering]);
+  }, [valid, tokenHash, linkType, code, params.next, setRecovering]);
 
   if (!failed) return <LoadingState label={t('auth.verifying')} />;
   return (

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
-import { Platform, type ColorValue } from 'react-native';
+import { type ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IconName } from '@/constants/categories';
 import { useI18n } from '@/providers/I18nProvider';
@@ -16,19 +17,22 @@ function icon(name: IconName, active: IconName) {
 export default function TabsLayout() {
   const { colors } = useAppTheme();
   const { t } = useI18n();
+  // Size the bar from the real safe-area inset (iPhone home indicator, incl. the installed
+  // PWA with viewport-fit=cover) instead of a fixed height, which clipped the labels.
+  const bottom = Math.max(useSafeAreaInsets().bottom, 10);
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSubtle,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 11, lineHeight: 15, fontWeight: '600' },
         tabBarStyle: {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.divider,
-          height: Platform.OS === 'ios' ? 88 : 66,
+          height: 58 + bottom,
           paddingTop: 6,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 10,
+          paddingBottom: bottom,
         },
       }}>
       <Tabs.Screen name="home" options={{ title: t('tabs.home'), tabBarIcon: icon('home-outline', 'home') }} />

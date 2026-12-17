@@ -182,6 +182,8 @@ const webInputStyle: CSSProperties = {
   height: '100%',
   boxSizing: 'border-box',
   opacity: 0,
+  // Below 16px iOS Safari zooms the page when the input is focused.
+  fontSize: 16,
   cursor: 'pointer',
   border: 0,
   padding: 0,
@@ -208,7 +210,10 @@ export function TimeField(props: { label: string; value: string; onChange: (v: s
 }
 
 const styles = StyleSheet.create({
-  wrapper: { gap: spacing.xs + 2, flex: 1 },
+  // No `flex: 1` here: on web it sets flex-basis 0, and in a vertical form Safari then
+  // collapses the field so the next label draws over it. Rows that need equal widths
+  // wrap each field in their own `flex: 1` view (see EventForm).
+  wrapper: { gap: spacing.xs + 2 },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
