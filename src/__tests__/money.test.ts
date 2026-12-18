@@ -1,4 +1,4 @@
-import { formatSen, formatSenCompact, multiplySen, parseMoneyToSen, senToInput, sumSen } from '@/lib/money';
+import { formatCentsInput, formatSen, formatSenCompact, multiplySen, parseMoneyToSen, senToInput, sumSen } from '@/lib/money';
 
 describe('parseMoneyToSen', () => {
   it.each([
@@ -60,5 +60,26 @@ describe('arithmetic helpers', () => {
     expect(sumSen([10, 20, 30])).toBe(60);
     expect(multiplySen(750, 3)).toBe(2250);
     expect(() => multiplySen(750, 1.5)).toThrow();
+  });
+});
+
+describe('formatCentsInput', () => {
+  it('treats the last two digits as sen', () => {
+    expect(formatCentsInput('1')).toBe('0.01');
+    expect(formatCentsInput('12')).toBe('0.12');
+    expect(formatCentsInput('1250')).toBe('12.50');
+  });
+  it('shifts digits as the user types or deletes', () => {
+    expect(formatCentsInput('12.505')).toBe('125.05');
+    expect(formatCentsInput('12.5')).toBe('1.25');
+    expect(formatCentsInput('0.0')).toBe('');
+  });
+  it('ignores non-digits and caps the length', () => {
+    expect(formatCentsInput('RM 1,234.56')).toBe('1234.56');
+    expect(formatCentsInput('')).toBe('');
+    expect(formatCentsInput('123456789012')).toBe('12345678.90');
+  });
+  it('always produces a value parseMoneyToSen accepts', () => {
+    expect(parseMoneyToSen(formatCentsInput('1250'))).toBe(1250);
   });
 });

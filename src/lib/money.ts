@@ -82,6 +82,21 @@ export function formatSenCompact(sen: Sen, currency: string = DEFAULT_CURRENCY):
   return `${sign}${symbol}${Math.round(abs / 100).toString()}`;
 }
 
+/** Digits an amount input keeps: enough for MAX_AMOUNT_SEN (RM10,000,000.00); larger values fail validation. */
+const MAX_INPUT_DIGITS = 10;
+
+/**
+ * Cash-machine style amount entry: keeps the digits of what was typed and puts
+ * the decimal point before the last two, e.g. "1" -> "0.01", "12.345" -> "123.45",
+ * "0.0" (after deleting) -> "". Output always parses with parseMoneyToSen.
+ */
+export function formatCentsInput(text: string): string {
+  const digits = text.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_INPUT_DIGITS);
+  if (!digits) return '';
+  const padded = digits.padStart(3, '0');
+  return `${padded.slice(0, -2)}.${padded.slice(-2)}`;
+}
+
 /** Plain editable representation, e.g. 123450 -> "1234.50". */
 export function senToInput(sen: Sen | null | undefined): string {
   if (sen === null || sen === undefined) return '';

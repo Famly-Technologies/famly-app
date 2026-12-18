@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps, type TextStyle } from 'react-native';
 
 import type { IconName } from '@/constants/categories';
-import { currencySymbol } from '@/lib/money';
+import { currencySymbol, formatCentsInput } from '@/lib/money';
 import { useI18n } from '@/providers/I18nProvider';
 import { useAppTheme } from '@/providers/ThemeProvider';
 import { MIN_TOUCH, radius, spacing, typography } from '@/theme/tokens';
@@ -98,7 +98,7 @@ export function TextField({
             styles.input,
             typography.body,
             Platform.OS === 'web' ? styles.webInput : null,
-            { color: colors.text, textAlignVertical: multiline ? 'top' : 'center', paddingTop: multiline ? spacing.md : 0 },
+            { color: colors.text, textAlignVertical: multiline ? 'top' : 'center', paddingTop: multiline ? spacing.md : spacing.sm },
             style,
           ]}
           {...rest}
@@ -126,15 +126,33 @@ export function TextField({
   );
 }
 
-export function MoneyField({ currency = 'MYR', ...props }: TextFieldProps & { currency?: string }) {
-  return <TextField prefix={currencySymbol(currency)} keyboardType="decimal-pad" inputMode="decimal" placeholder="0.00" {...props} />;
+/**
+ * Amount entry like a cash machine: the user types digits only and the last two
+ * are always the sen, so 1 → 0.01, 1250 → 12.50. No decimal point to type.
+ */
+export function MoneyField({ currency = 'MYR', onChangeText, ...props }: TextFieldProps & { currency?: string }) {
+  return (
+    <TextField
+      prefix={currencySymbol(currency)}
+      keyboardType="number-pad"
+      inputMode="numeric"
+      placeholder="0.00"
+      {...props}
+      onChangeText={(text) => onChangeText?.(formatCentsInput(text))}
+    />
+  );
 }
 
 const styles = StyleSheet.create({
   wrapper: { gap: spacing.xs + 2 },
   // iOS Safari zooms the whole page into any focused input under 16px and stays zoomed.
   // 16px stops that without disabling pinch-zoom for people who need it.
-  webInput: { fontSize: 16, lineHeight: 22 },
+  // The field's own border turns primary on focus, so the browser's focus ring
+  // inside it would draw a second box; keyboard focus stays visible via the border.
+  // Chrome draws an `outline-style: auto` ring even at width 0, so the style must
+  // be "none". react-native-web passes it through; RN's types only list solid/
+  // dotted/dashed, hence the cast (web-only style, never reaches native).
+  webInput: { fontSize: 16, lineHeight: 22, outlineStyle: 'none' as TextStyle['outlineStyle'] },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   field: {
     flexDirection: 'row',
