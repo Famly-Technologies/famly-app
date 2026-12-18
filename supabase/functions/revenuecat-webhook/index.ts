@@ -12,7 +12,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-import { billingPeriodOf, isBlockedTestStore, json, UUID_RE } from '../_shared/plans.ts';
+import { billingPeriodOf, isBlockedSandbox, isBlockedTestStore, json, UUID_RE } from '../_shared/plans.ts';
 
 
 interface RevenueCatEvent {
@@ -23,6 +23,7 @@ interface RevenueCatEvent {
   expiration_at_ms?: number | null;
   event_timestamp_ms?: number;
   store?: string;
+  environment?: string;
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
@@ -51,6 +52,7 @@ Deno.serve(async (req) => {
   }
 
   if (isBlockedTestStore(event.store)) return json(200, { ignored: 'test_store' });
+  if (isBlockedSandbox(event.environment)) return json(200, { ignored: 'sandbox' });
 
   const familyId = [event.app_user_id, event.original_app_user_id].find((v) => typeof v === 'string' && UUID_RE.test(v));
   if (!familyId) return json(200, { ignored: 'no_family_id' }); // anonymous ids etc.

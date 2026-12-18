@@ -117,6 +117,24 @@ async function syncWithServer(familyId: string): Promise<PurchaseOutcome> {
   return data?.plan === 'PLUS' ? 'completed' : 'pending';
 }
 
+/**
+ * Right after a purchase RevenueCat can take a few seconds before its REST API
+ * (and the webhook) report the new subscription, so a single sync often still
+ * sees Free. Re-ask the server a few times (about 18 s in total) so Plus shows
+ * up without a manual refresh. Still only the server decides the plan.
+ */
+const SYNC_RETRY_DELAYS_MS = [1500, 2500, 4000, 4000, 6000];
+
+async function syncAfterPurchase(familyId: string): Promise<PurchaseOutcome> {
+  let outcome = await syncWithServer(familyId);
+  for (const delay of SYNC_RETRY_DELAYS_MS) {
+    if (outcome === 'completed') break;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    outcome = await syncWithServer(familyId);
+  }
+  return outcome;
+}
+
 function isCancelled(error: unknown): boolean {
   return typeof error === 'object' && error !== null && (error as Partial<PurchasesError>).code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
 }
@@ -138,7 +156,7 @@ const revenueCatProvider: BillingProvider = {
       if (error instanceof AppError) throw error;
       throw new AppError('PURCHASE_FAILED', error);
     }
-    return syncWithServer(familyId);
+    return syncAfterPurchase(familyId);
   },
   async restore(familyId) {
     try {
@@ -165,7 +183,7 @@ const webBillingProvider: BillingProvider = {
       throw toAppError(error).code === 'NETWORK' ? toAppError(error) : new AppError('PURCHASE_FAILED', error);
     }
     if (result === 'cancelled') return 'cancelled';
-    return syncWithServer(familyId);
+    return syncAfterPurchase(familyId);
   },
   async restore(familyId) {
     // Web subscriptions live on the RevenueCat customer (the family): nothing to

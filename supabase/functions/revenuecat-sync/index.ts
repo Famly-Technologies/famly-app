@@ -15,7 +15,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-import { billingPeriodOf, isBlockedTestStore, json, UUID_RE } from '../_shared/plans.ts';
+import { billingPeriodOf, isBlockedSandbox, isBlockedTestStore, json, UUID_RE } from '../_shared/plans.ts';
 
 interface RcEntitlement {
   expires_date?: string | null;
@@ -25,6 +25,7 @@ interface RcEntitlement {
 
 interface RcSubscription {
   store?: string | null;
+  is_sandbox?: boolean;
   unsubscribe_detected_at?: string | null;
   billing_issues_detected_at?: string | null;
 }
@@ -38,7 +39,24 @@ interface RcSubscriberResponse {
 
 const isFuture = (iso: string | null | undefined, now: number) => !!iso && Date.parse(iso) > now;
 
+// The web / PWA build calls this from the browser, so it must answer the CORS
+// preflight. Auth is the Bearer JWT (no cookies), so any origin is safe: a page
+// without the user's session token gets 401 like any other caller.
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Max-Age': '86400',
+};
+
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
+  const res = await handle(req);
+  for (const [key, value] of Object.entries(CORS_HEADERS)) res.headers.set(key, value);
+  return res;
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const secretKey = Deno.env.get('REVENUECAT_SECRET_KEY') ?? '';
@@ -92,7 +110,11 @@ Deno.serve(async (req) => {
   const ent = info.subscriber?.entitlements?.[entitlementId];
   const entSub = ent?.product_identifier ? info.subscriber?.subscriptions?.[ent.product_identifier] : undefined;
   const now = Date.now();
-  const active = !!ent && !isBlockedTestStore(entSub?.store) && (ent.expires_date === null || isFuture(ent.expires_date, now) || isFuture(ent.grace_period_expires_date, now));
+  const active =
+    !!ent &&
+    !isBlockedTestStore(entSub?.store) &&
+    !isBlockedSandbox(entSub?.is_sandbox) &&
+    (ent.expires_date === null || isFuture(ent.expires_date, now) || isFuture(ent.grace_period_expires_date, now));
 
   const { data: existing, error: existingError } = await admin.from('subscriptions').select('plan, provider').eq('family_id', familyId).maybeSingle();
   if (existingError) {
@@ -130,4 +152,4 @@ Deno.serve(async (req) => {
     }
   }
   return json(200, { plan: patch ? patch.plan : (existing?.plan ?? 'FREE') });
-});
+}

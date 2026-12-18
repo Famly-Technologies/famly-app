@@ -25,6 +25,18 @@ export function isBlockedTestStore(store: string | null | undefined): boolean {
   return Deno.env.get('REVENUECAT_ALLOW_TEST_STORE') !== 'true';
 }
 
+/**
+ * Sandbox purchases (Stripe test cards via the Web Billing sandbox key, App
+ * Store / Play sandbox testers) move no real money either. Ignored unless the
+ * REVENUECAT_ALLOW_SANDBOX secret is "true" (set it only while testing).
+ * Sync passes the REST `is_sandbox` flag; webhooks pass `environment`.
+ */
+export function isBlockedSandbox(sandbox: boolean | string | null | undefined): boolean {
+  const isSandbox = sandbox === true || (typeof sandbox === 'string' && sandbox.toUpperCase() === 'SANDBOX');
+  if (!isSandbox) return false;
+  return Deno.env.get('REVENUECAT_ALLOW_SANDBOX') !== 'true';
+}
+
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function json(status: number, body: Record<string, unknown>): Response {

@@ -138,6 +138,11 @@ Setup:
    - Use the sandbox key with Stripe test cards while testing.
    - Use the production key for the live site.
    - Never deploy the sandbox key to the live site.
+   - The server ignores sandbox purchases (REST `is_sandbox`, webhook
+     `environment: SANDBOX`) unless `REVENUECAT_ALLOW_SANDBOX=true` is set.
+     Set it only while testing with Stripe test cards, then
+     `npx supabase secrets unset REVENUECAT_ALLOW_SANDBOX`; the next sync
+     returns sandbox families to Free.
 6. Taxes: decide on SST registration and configure tax collection in the
    RevenueCat/Stripe tax settings with your accountant.
 
