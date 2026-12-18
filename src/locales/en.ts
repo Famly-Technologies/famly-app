@@ -726,7 +726,8 @@ const en = {
       'Payments are processed by the App Store or Google Play. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period.',
     billingNoteWeb:
       'Card payments are processed by Stripe through RevenueCat. Famly never sees or stores your card details. The subscription renews automatically until cancelled in Manage subscription.',
-    billingUnavailable: 'In-app purchases are not configured in this build yet. See docs/SUBSCRIPTIONS.md.',
+    comingSoonTitle: 'Famly Plus is coming soon',
+    comingSoonBody: 'Subscriptions are not open yet. All free features are available to use now.',
     devMock: 'Developer test mode',
     devMockBody: 'Development builds only. Grants Plus through a server-guarded test function.',
     devActivateMonthly: 'Test: activate monthly',

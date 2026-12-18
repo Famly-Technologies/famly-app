@@ -1,0 +1,14 @@
+// Cloudflare Workers static assets: hosts the Expo web export (dist/) at
+// app.famlytechnologies.com. No Worker script: Cloudflare serves files only.
+// Build first with `npm run build:web`, then `npx wrangler deploy`.
+{
+  "name": "famly-app",
+  "compatibility_date": "2026-12-18",
+  "assets": {
+    "directory": "./dist/",
+    // Every unknown path (e.g. /home, /invite/ABC123) returns index.html with 200,
+    // so Expo Router handles the route in the browser.
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [{ "pattern": "app.famlytechnologies.com", "custom_domain": true }]
+}

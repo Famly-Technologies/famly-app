@@ -29,6 +29,7 @@ export default function SubscriptionScreen() {
   const { busy, run } = useAction();
   const [period, setPeriod] = useState<BillingPeriod>('YEARLY');
   const provider = getBillingProvider();
+  const billingOff = provider.id === 'unavailable';
   const state = subscriptionDisplayState(subscription);
   const endDate = subscription?.current_period_end ? formatDate(klDateOf(subscription.current_period_end), 'long') : '';
   const isPlus = state === 'active' || state === 'cancelling';
@@ -116,31 +117,34 @@ export default function SubscriptionScreen() {
         </>
       ) : null}
 
-      {!isAdmin ? (
+      {billingOff && !isPlus ? (
+        // No billing key in this build (e.g. web before the production Web Billing key exists):
+        // say so plainly instead of showing disabled buttons or developer notes.
+        <Card tone="soft" style={styles.mt}>
+          <Text variant="bodyStrong" align="center">
+            {t('subscription.comingSoonTitle')}
+          </Text>
+          <Text variant="caption" tone="muted" align="center">
+            {t('subscription.comingSoonBody')}
+          </Text>
+        </Card>
+      ) : !isAdmin ? (
         <Text tone="muted" align="center" style={styles.mt}>
           {t('subscription.adminOnly')}
         </Text>
       ) : (
         <View style={styles.actions}>
-          {!isPlus ? (
-            provider.canPurchase ? null : (
-              <Text variant="caption" tone="warning" align="center">
-                {t('subscription.billingUnavailable')}
-              </Text>
-            )
-          ) : null}
           {!isPlus && provider.id !== 'mock' ? (
-            <Button title={t('subscription.subscribe')} icon="sparkles" size="lg" fullWidth loading={busy} disabled={!provider.canPurchase} onPress={() => void purchase(period)} />
+            <Button title={t('subscription.subscribe')} icon="sparkles" size="lg" fullWidth loading={busy} onPress={() => void purchase(period)} />
           ) : null}
           {canManage ? (
             <Button title={t('subscription.manage')} variant="outline" fullWidth loading={busy} onPress={() => void openManage()} />
           ) : null}
-          {provider.id !== 'mock' ? (
+          {provider.id !== 'mock' && !billingOff ? (
             <Button
               title={t('subscription.restore')}
               variant="ghost"
               fullWidth
-              disabled={!provider.canPurchase}
               onPress={() =>
                 void run(async () => {
                   const outcome = await provider.restore(familyId);
@@ -182,9 +186,11 @@ export default function SubscriptionScreen() {
         </Card>
       ) : null}
 
-      <Text variant="caption" tone="subtle" style={styles.mt}>
-        {t(Platform.OS === 'web' ? 'subscription.billingNoteWeb' : 'subscription.billingNote')}
-      </Text>
+      {billingOff ? null : (
+        <Text variant="caption" tone="subtle" style={styles.mt}>
+          {t(Platform.OS === 'web' ? 'subscription.billingNoteWeb' : 'subscription.billingNote')}
+        </Text>
+      )}
     </Screen>
   );
 }

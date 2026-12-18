@@ -729,7 +729,8 @@ const ms: DeepStringRecord<typeof en> = {
       'Bayaran diproses oleh App Store atau Google Play. Langganan diperbaharui secara automatik melainkan dibatalkan sekurang-kurangnya 24 jam sebelum tempoh tamat.',
     billingNoteWeb:
       'Bayaran kad diproses oleh Stripe melalui RevenueCat. Famly tidak melihat atau menyimpan butiran kad anda. Langganan diperbaharui secara automatik sehingga dibatalkan melalui Urus langganan.',
-    billingUnavailable: 'Pembelian dalam aplikasi belum dikonfigurasi dalam binaan ini. Lihat docs/SUBSCRIPTIONS.md.',
+    comingSoonTitle: 'Famly Plus akan tiba tidak lama lagi',
+    comingSoonBody: 'Langganan belum dibuka. Semua ciri percuma boleh digunakan sekarang.',
     devMock: 'Mod ujian pembangun',
     devMockBody: 'Binaan pembangunan sahaja. Memberi Plus melalui fungsi ujian yang dikawal pelayan.',
     devActivateMonthly: 'Ujian: aktifkan bulanan',

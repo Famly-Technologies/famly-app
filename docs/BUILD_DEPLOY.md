@@ -56,6 +56,47 @@ npx eas-cli@latest update --branch production --message "Fix …"
 OTA updates can only change JS/assets. Adding a native module (for example
 `react-native-purchases`) needs a new store build.
 
+## Web app (Cloudflare) — app.famlytechnologies.com
+
+The web PWA is a static Expo export served by Cloudflare Workers static assets
+(`wrangler.jsonc`, no Worker script). Unknown paths return `index.html`
+(`not_found_handling: single-page-application`) so `/home`, `/invite/<code>`
+and `/reset-password` work on reload. `public/_headers` adds security headers and
+long caching for content-hashed files in `/_expo/static/`.
+
+### One-time setup
+
+1. `famlytechnologies.com` must be an active zone in the same Cloudflare account,
+   and `app.famlytechnologies.com` must **not** already have a DNS record
+   (Wrangler creates it as a custom domain).
+2. `npx wrangler login` (opens the browser; sign in to the Cloudflare account yourself).
+3. Copy `.env.production.example` to `.env.production` and fill in the anon key.
+   `.env.production` is git-ignored. Keep `EXPO_PUBLIC_REVENUECAT_WEB_KEY` **empty**
+   until RevenueCat issues the production Web Billing key. Never put the sandbox
+   key (`rcb_sb_…`) there.
+4. Supabase → Authentication → URL Configuration: Site URL
+   `https://app.famlytechnologies.com`, and add
+   `https://app.famlytechnologies.com/**` to Redirect URLs.
+
+### Build and deploy
+
+```bash
+npm run build:web   # builds dist/ from .env.production only and checks it
+npx wrangler deploy # uploads dist/ and attaches app.famlytechnologies.com
+```
+
+`build:web` (`scripts/build-web.mjs`) ignores `.env`, refuses a sandbox web key,
+mock billing, a Test Store key or a non-anon Supabase key, and fails if a
+development billing key is found in `dist/`. Do not deploy if it fails.
+
+### After deploying
+
+- Open `https://app.famlytechnologies.com/invite/TEST` and reload: the app must load, not a 404.
+- Sign up with a new email, confirm, reset the password, sign in.
+- The subscription screen must say billing is unavailable (no web key yet).
+- Run [MANUAL_TEST_PLAN.md](MANUAL_TEST_PLAN.md) on the live URL.
+- Rollback: `npx wrangler rollback` restores the previous version.
+
 ## Backend deployment checklist
 
 1. `npx supabase db push` against the production project (migrations only, **never** `supabase/tests/*`).
