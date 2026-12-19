@@ -101,12 +101,19 @@ The dev-only `mock` provider is only used when no RevenueCat key is set.
    header value equal to the `REVENUECAT_WEBHOOK_AUTH` secret.
    - Handled events: INITIAL_PURCHASE, RENEWAL, PRODUCT_CHANGE, UNCANCELLATION,
      SUBSCRIPTION_EXTENDED, CANCELLATION, BILLING_ISSUE, EXPIRATION.
-4. **Hardening still to do**
-   - Ignore out-of-order webhook events (store the last `event_timestamp_ms`),
-     or have the webhook call the same REST lookup as `revenuecat-sync`.
-   - Handle `TRANSFER` events. With RevenueCat's transfer behavior, restoring
-     a store purchase in another family moves it there; the old family keeps
-     Plus until its row is next synced or expires.
+4. **How the webhook processes events**
+   - **Ledger first.** Every event is first recorded in `company.billing_events` through `public.record_billing_event`, which is executable by service_role only.
+     - The ledger is idempotent by RevenueCat's event `id`. A duplicate delivery only bumps `attempts`.
+     - The ledger is append-only.
+     - Sandbox and Test Store events are stored with `environment = 'SANDBOX'`, so they never count as revenue.
+     - No subscriber attributes, aliases or anonymous ids are stored.
+   - **State comes from REST, not the payload.** The webhook then re-reads each affected family from the RevenueCat REST API, using the same code as `revenuecat-sync` (`_shared/revenuecat.ts`).
+     - Late, duplicated or out-of-order events therefore cannot regress the plan.
+     - `TRANSFER` re-syncs both the old and the new family.
+     - This step needs `REVENUECAT_SECRET_KEY` on the webhook too, which is the same project secret.
+   - **Retries.** On a database or RevenueCat failure the webhook returns 500, and RevenueCat retries about 5 times over about 80 minutes.
+   - **Optional HMAC signature.** Set `REVENUECAT_WEBHOOK_SIGNING_SECRET` to the webhook signing secret from RevenueCat. Once it is set, the `X-RevenueCat-Webhook-Signature` header is required.
+   - **Plan requirement.** RevenueCat webhooks require the RevenueCat **Pro** plan.
 
 ### Web / PWA: RevenueCat Web Billing (Stripe)
 

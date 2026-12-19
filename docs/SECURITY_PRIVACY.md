@@ -20,7 +20,9 @@ Status key: ✅ implemented in this repo · ⚠️ needs configuration or review
 ## Subscriptions
 - ✅ Clients cannot write `subscriptions`. Entitlements are computed in SQL.
 - ✅ The mock provider needs a `__DEV__` build, an env flag **and** a server flag (default off).
-- ⚠️ Real store billing and webhook hardening (out-of-order events) are not done. See SUBSCRIPTIONS.md.
+- ✅ Webhook events go to an idempotent, append-only ledger (`company.billing_events`). State is re-read from RevenueCat's REST API, so out-of-order events cannot regress a plan.
+- ✅ Web Billing (RevenueCat + Stripe) is live on app.famlytechnologies.com since 2026-12-20.
+- ⚠️ App Store and Google Play billing are not live yet. See SUBSCRIPTIONS.md.
 
 ## Data handling
 - ✅ Storage buckets are private. Images are served by short-lived signed URLs. Size and MIME limits are enforced by the bucket.

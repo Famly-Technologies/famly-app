@@ -27,4 +27,7 @@ run_file() {
 run_file "$ROOT/supabase/tests/shim.sql"
 for f in "$ROOT"/supabase/migrations/*.sql; do run_file "$f"; done
 run_file "$ROOT/supabase/tests/smoke.sql"
+run_file "$ROOT/supabase/tests/console_smoke.sql"
+run_file "$ROOT/supabase/tests/billing_smoke.sql"
+run_file "$ROOT/supabase/tests/analytics_smoke.sql"
 echo "Database verification complete."

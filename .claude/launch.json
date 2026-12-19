@@ -37,6 +37,20 @@
         "../famly-website"
       ],
       "port": 5055
+    },
+    {
+      "name": "famly-console",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../famly-business-console",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3100"
+      ],
+      "port": 3100
     }
   ]
 }

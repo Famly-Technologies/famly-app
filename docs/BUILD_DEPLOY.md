@@ -93,7 +93,7 @@ development billing key is found in `dist/`. Do not deploy if it fails.
 
 - Open `https://app.famlytechnologies.com/invite/TEST` and reload: the app must load, not a 404.
 - Sign up with a new email, confirm, reset the password, sign in.
-- The subscription screen must say billing is unavailable (no web key yet).
+- The subscription screen must show **Subscribe** with RM12.90 / RM99.90. Without a web key it shows "coming soon" instead.
 - Run [MANUAL_TEST_PLAN.md](MANUAL_TEST_PLAN.md) on the live URL.
 - Rollback: `npx wrangler rollback` restores the previous version.
 
