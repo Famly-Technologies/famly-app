@@ -658,6 +658,8 @@ const en = {
       'This permanently deletes your account, profile and photo. Shared family records you created stay with the family without your name. This cannot be undone.',
     deleteAccountConfirm: 'Type DELETE to confirm',
     accountDeleted: 'Your account has been deleted.',
+    legal: 'Terms & privacy',
+    opensBrowser: 'Opens in the browser',
     privacy: 'Privacy & security',
     privacyBody:
       'Your family data is protected by row-level security: only members of your family can read it. Famly never stores card details and does not hold money.',

@@ -1,8 +1,7 @@
 import { Link, type Href } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { Platform, StyleSheet } from 'react-native';
 
-import { legalUrl, type LegalPage } from '@/lib/legal';
+import { legalUrl, openLegalPage, type LegalPage } from '@/lib/legal';
 import { useI18n } from '@/providers/I18nProvider';
 import { useAppTheme } from '@/providers/ThemeProvider';
 
@@ -13,16 +12,15 @@ import { useAppTheme } from '@/providers/ThemeProvider';
 export function LegalLink({ page }: { page: LegalPage }) {
   const { t, language } = useI18n();
   const { colors } = useAppTheme();
-  const url = legalUrl(page, language);
   return (
     <Link
-      href={url as Href}
+      href={legalUrl(page, language) as Href}
       target="_blank"
       rel="noopener"
       onPress={(event) => {
         if (Platform.OS === 'web') return; // the browser follows the <a> itself
         event.preventDefault();
-        void WebBrowser.openBrowserAsync(url);
+        void openLegalPage(page, language);
       }}
       style={[styles.link, { color: colors.primary }]}>
       {t(page === 'terms' ? 'auth.termsOfService' : 'auth.privacyPolicy')}

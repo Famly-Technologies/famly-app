@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
@@ -9,6 +10,7 @@ import { Avatar, Badge, Card, Divider, ListRow, Screen, SectionHeader, Segmented
 import { useTips } from '@/features/tips/useTips';
 import { useAction } from '@/hooks/useAction';
 import { confirmAction } from '@/lib/confirm';
+import { openLegalPage } from '@/lib/legal';
 import { qk } from '@/lib/query';
 import { useAuth } from '@/providers/AuthProvider';
 import { useCurrentFamily } from '@/providers/FamilyProvider';
@@ -21,7 +23,7 @@ import type { Language } from '@/types/database';
 
 export default function SettingsScreen() {
   const { t, language, setLanguage } = useI18n();
-  const { preference, setPreference } = useAppTheme();
+  const { colors, preference, setPreference } = useAppTheme();
   const { email } = useAuth();
   const { profile, userId, family, entitlements } = useCurrentFamily();
   const client = useQueryClient();
@@ -128,6 +130,25 @@ export default function SettingsScreen() {
         <ListRow icon="log-out-outline" title={t('auth.signOut')} onPress={() => void onSignOut()} />
         <Divider />
         <ListRow icon="trash-outline" title={t('settings.deleteAccount')} destructive chevron onPress={() => router.push('/settings/delete-account')} />
+      </Card>
+
+      <SectionHeader title={t('settings.legal')} />
+      <Card padded={false}>
+        <ListRow
+          icon="document-text-outline"
+          title={t('auth.termsOfService')}
+          right={<Ionicons name="open-outline" size={18} color={colors.textSubtle} />}
+          accessibilityHint={t('settings.opensBrowser')}
+          onPress={() => void run(() => openLegalPage('terms', language))}
+        />
+        <Divider />
+        <ListRow
+          icon="shield-checkmark-outline"
+          title={t('auth.privacyPolicy')}
+          right={<Ionicons name="open-outline" size={18} color={colors.textSubtle} />}
+          accessibilityHint={t('settings.opensBrowser')}
+          onPress={() => void run(() => openLegalPage('privacy', language))}
+        />
       </Card>
 
       <Card tone="soft" style={styles.privacy}>

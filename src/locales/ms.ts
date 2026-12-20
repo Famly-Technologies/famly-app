@@ -661,6 +661,8 @@ const ms: DeepStringRecord<typeof en> = {
       'Ini akan memadam akaun, profil dan foto anda secara kekal. Rekod keluarga yang anda cipta kekal bersama keluarga tanpa nama anda. Tindakan ini tidak boleh dibatalkan.',
     deleteAccountConfirm: 'Taip DELETE untuk mengesahkan',
     accountDeleted: 'Akaun anda telah dipadam.',
+    legal: 'Terma & privasi',
+    opensBrowser: 'Dibuka dalam pelayar',
     privacy: 'Privasi & keselamatan',
     privacyBody:
       'Data keluarga anda dilindungi oleh keselamatan peringkat baris: hanya ahli keluarga anda boleh membacanya. Famly tidak menyimpan butiran kad dan tidak memegang wang.',
