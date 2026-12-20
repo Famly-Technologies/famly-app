@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { Badge, Button, Card, Divider, Screen, SectionHeader, SegmentedControl, Text, useToast } from '@/components/ui';
-import { PLUS_PRICING, subscriptionDisplayState, yearlySavingsPercent } from '@/features/subscription/entitlements';
+import { PLUS_PRICING, subscriptionDisplayState, yearlyComparison, yearlySavingsPercent } from '@/features/subscription/entitlements';
 import { getBillingProvider, manageSubscriptionsUrl, type PurchaseOutcome } from '@/features/subscription/provider';
 import { useAction } from '@/hooks/useAction';
 import { klDateOf } from '@/lib/dates';
@@ -31,6 +31,7 @@ export default function SubscriptionScreen() {
   const provider = getBillingProvider();
   const billingOff = provider.id === 'unavailable';
   const state = subscriptionDisplayState(subscription);
+  const compare = yearlyComparison();
   const endDate = subscription?.current_period_end ? formatDate(klDateOf(subscription.current_period_end), 'long') : '';
   const isPlus = state === 'active' || state === 'cancelling';
 
@@ -109,10 +110,32 @@ export default function SubscriptionScreen() {
               { value: 'YEARLY', label: `${t('subscription.yearly')} · ${t('subscription.savePercent', { pct: yearlySavingsPercent() })}` },
             ]}
           />
-          <Text variant="heading" align="center" style={styles.mt}>
+          <View style={styles.priceRow}>
+            {period === 'YEARLY' ? (
+              // Decorative for screen readers: the sentence below explains the same amount.
+              <Text tone="muted" style={styles.oldPrice} aria-hidden>
+                {formatSen(compare.twelveMonthsSen)}
+              </Text>
+            ) : null}
+            <Text variant="heading">
+              {period === 'MONTHLY'
+                ? t('subscription.perMonth', { price: formatSen(PLUS_PRICING.MONTHLY.priceSen) })
+                : t('subscription.perYear', { price: formatSen(PLUS_PRICING.YEARLY.priceSen) })}
+            </Text>
+          </View>
+          <Text variant="caption" tone="muted" align="center" style={styles.priceDetail}>
             {period === 'MONTHLY'
-              ? t('subscription.perMonth', { price: formatSen(PLUS_PRICING.MONTHLY.priceSen) })
-              : t('subscription.perYear', { price: formatSen(PLUS_PRICING.YEARLY.priceSen) })}
+              ? t('subscription.monthlyDetail', {
+                  full: formatSen(compare.twelveMonthsSen),
+                  yearly: formatSen(PLUS_PRICING.YEARLY.priceSen),
+                  saving: formatSen(compare.savingSen),
+                })
+              : t('subscription.yearlyDetail', {
+                  monthly: formatSen(PLUS_PRICING.MONTHLY.priceSen),
+                  full: formatSen(compare.twelveMonthsSen),
+                  saving: formatSen(compare.savingSen),
+                  perMonth: formatSen(compare.perMonthSen),
+                })}
           </Text>
         </>
       ) : null}
@@ -197,6 +220,9 @@ export default function SubscriptionScreen() {
 
 const styles = StyleSheet.create({
   mt: { marginTop: spacing.md },
+  priceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.md },
+  oldPrice: { textDecorationLine: 'line-through' },
+  priceDetail: { marginTop: spacing.xs },
   tableRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
   featureCol: { flex: 1.4 },
   valCol: { flex: 1 },

@@ -5,6 +5,7 @@ import { useController, useForm } from 'react-hook-form';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AuthHeader } from '@/components/app/AuthHeader';
+import { LegalLink } from '@/components/app/LegalLink';
 import { FormTextField } from '@/components/form/FormFields';
 import { Button, Screen, Text, useFieldError, useToast } from '@/components/ui';
 import { signUpSchema, type SignUpValues } from '@/lib/validation';
@@ -26,6 +27,7 @@ export default function SignUp() {
     defaultValues: { fullName: '', email: '', password: '', confirmPassword: '', acceptTerms: false },
   });
   const terms = useController({ control, name: 'acceptTerms' });
+  const toggleTerms = () => terms.field.onChange(!terms.field.value);
   const termsError = useFieldError(terms.fieldState.error?.message);
 
   const onSubmit = handleSubmit(async (values) => {
@@ -87,22 +89,27 @@ export default function SignUp() {
           autoComplete="new-password"
           textContentType="newPassword"
         />
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: !!terms.field.value }}
-          onPress={() => terms.field.onChange(!terms.field.value)}
-          style={styles.terms}>
-          <View
+        {/* The links sit beside the checkbox, not inside it, so opening one never toggles it. */}
+        <View style={styles.terms}>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityLabel={t('auth.acceptTerms')}
+            aria-checked={!!terms.field.value}
+            hitSlop={10}
+            onPress={toggleTerms}
             style={[
               styles.checkbox,
               { borderColor: terms.field.value ? colors.primary : colors.border, backgroundColor: terms.field.value ? colors.primary : 'transparent' },
             ]}>
             {terms.field.value ? <Ionicons name="checkmark" size={16} color={colors.onPrimary} /> : null}
-          </View>
+          </Pressable>
           <Text variant="caption" tone="muted" style={styles.flex}>
-            {t('auth.acceptTerms')}
+            <Text variant="caption" tone="muted" onPress={toggleTerms}>
+              {t('auth.acceptTermsLead')}{' '}
+            </Text>
+            <LegalLink page="terms" /> {t('auth.acceptTermsAnd')} <LegalLink page="privacy" />
           </Text>
-        </Pressable>
+        </View>
         {termsError ? (
           <Text variant="caption" tone="danger">
             {termsError}

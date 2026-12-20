@@ -12,6 +12,7 @@ import {
   parseEntitlements,
   PLAN_ENTITLEMENTS,
   subscriptionDisplayState,
+  yearlyComparison,
   yearlySavingsPercent,
 } from '@/features/subscription/entitlements';
 import { toAppError } from '@/lib/errors';
@@ -95,6 +96,7 @@ describe('subscription entitlements', () => {
   });
   it('computes yearly savings', () => {
     expect(yearlySavingsPercent()).toBe(35);
+    expect(yearlyComparison()).toEqual({ twelveMonthsSen: 15480, savingSen: 5490, perMonthSen: 833 });
   });
 });
 
