@@ -687,7 +687,7 @@ const en = {
     eventBody: 'Starts {{when}}',
     settlementTitle: 'You have unsettled split bills',
     settlementBody: 'You owe {{amount}} in total.',
-    webNote: 'Reminders are not sent in the browser. These settings are saved to your account and apply when you use the Famly phone app.',
+    webNote: 'Reminders are not available yet in the Famly web version, including when it is added to your Home Screen. Check the Bills and Calendar tabs for upcoming dates. The settings below are still saved to your account.',
   },
   subscription: {
     title: 'Famly Plus',

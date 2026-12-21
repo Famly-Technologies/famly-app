@@ -690,7 +690,7 @@ const ms: DeepStringRecord<typeof en> = {
     eventBody: 'Bermula {{when}}',
     settlementTitle: 'Anda ada bil kongsi yang belum selesai',
     settlementBody: 'Jumlah hutang anda {{amount}}.',
-    webNote: 'Peringatan tidak dihantar dalam pelayar. Tetapan ini disimpan pada akaun anda dan digunakan apabila anda menggunakan app telefon Famly.',
+    webNote: 'Peringatan belum tersedia dalam versi web Famly, termasuk app yang ditambah ke skrin utama. Semak tab Bil dan Kalendar untuk tarikh yang akan datang. Tetapan di bawah tetap disimpan pada akaun anda.',
   },
   subscription: {
     title: 'Famly Plus',
