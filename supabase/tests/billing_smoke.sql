@@ -11,12 +11,20 @@ begin
 end $$;
 
 create function pg_temp.expect_error(p_sql text, p_code text) returns void language plpgsql as $$
+declare
+  v_failed boolean := false;
 begin
-  execute p_sql;
-  raise exception 'expected error % but statement succeeded: %', p_code, p_sql;
-exception when others then
-  if sqlerrm not like '%' || p_code || '%' then
-    raise exception 'expected error % but got: % (%)', p_code, sqlerrm, p_sql;
+  begin
+    execute p_sql;
+  exception when others then
+    v_failed := true;
+    if sqlerrm not like '%' || p_code || '%' then
+      raise exception 'expected error % but got: % (%)', p_code, sqlerrm, p_sql;
+    end if;
+  end;
+  -- Outside the handler, so an unexpected success can never be swallowed.
+  if not v_failed then
+    raise exception 'expected error % but statement succeeded: %', p_code, p_sql;
   end if;
 end $$;
 
