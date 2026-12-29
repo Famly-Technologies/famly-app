@@ -50,7 +50,7 @@ set role authenticated;
 -- ---------- family creation & invitations ----------
 select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
 select public.create_family('Keluarga Aisyah') as fid \gset
-select pg_temp.expect_error($$select public.create_family('Second')$$, 'ALREADY_IN_FAMILY');
+-- Several families per user: see multi_family_smoke.sql.
 select code as invite from public.create_invitation(:'fid', 24, 10) \gset
 
 select pg_temp.as_user('00000000-0000-0000-0000-000000000002');

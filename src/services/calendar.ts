@@ -32,8 +32,8 @@ export async function listEvents(familyId: string, fromISO: string): Promise<Eve
   return events.map((e) => ({ ...e, participantIds: participants.filter((p) => p.event_id === e.id).map((p) => p.user_id) }));
 }
 
-export async function getEvent(id: string): Promise<EventWithParticipants> {
-  const event = unwrap(await supabase.from('calendar_events').select('*').eq('id', id).maybeSingle());
+export async function getEvent(familyId: string, id: string): Promise<EventWithParticipants> {
+  const event = unwrap(await supabase.from('calendar_events').select('*').eq('family_id', familyId).eq('id', id).maybeSingle());
   if (!event) throw new AppError('NOT_FOUND');
   const participants = unwrap(await supabase.from('event_participants').select('*').eq('event_id', id));
   return { ...event, participantIds: participants.map((p) => p.user_id) };

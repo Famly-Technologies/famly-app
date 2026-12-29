@@ -20,7 +20,9 @@ export const queryClient = new QueryClient({
 export const qk = {
   session: ['session'] as const,
   profile: (userId: string) => ['profile', userId] as const,
+  /** All families the user belongs to (MyFamily[]). */
   membership: (userId: string) => ['membership', userId] as const,
+  activeFamily: (userId: string) => ['activeFamily', userId] as const,
   family: (familyId: string) => ['family', familyId] as const,
   members: (familyId: string) => [familyId, 'members'] as const,
   subscription: (familyId: string) => [familyId, 'subscription'] as const,

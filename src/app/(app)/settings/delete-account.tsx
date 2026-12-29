@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Screen, Text, TextField } from '@/components/ui';
+import { familiesNeedingTransfer } from '@/features/family/activeFamily';
 import { useAction } from '@/hooks/useAction';
 import { useCurrentFamily } from '@/providers/FamilyProvider';
 import { useI18n } from '@/providers/I18nProvider';
@@ -12,8 +13,9 @@ import { spacing } from '@/theme/tokens';
 
 export default function DeleteAccountScreen() {
   const { t } = useI18n();
-  const { userId, role, members } = useCurrentFamily();
-  const mustTransfer = role === 'OWNER' && members.length > 1;
+  const { userId, families } = useCurrentFamily();
+  const blocking = familiesNeedingTransfer(families);
+  const mustTransfer = blocking.length > 0;
   const { busy, run } = useAction();
   const [confirm, setConfirm] = useState('');
 
@@ -22,7 +24,7 @@ export default function DeleteAccountScreen() {
       // Remove the user's own photos first (storage is not cascaded by Postgres).
       const files = await listFolder('avatars', userId).catch(() => []);
       if (files.length) await removeImages('avatars', files).catch(() => undefined);
-      // Server enforces ownership rules (an owner of a family with other members must transfer first).
+      // Server enforces ownership rules (every family the user owns that has other members must be transferred first).
       await deleteMyAccount();
       await signOut().catch(() => undefined);
     });
@@ -37,7 +39,7 @@ export default function DeleteAccountScreen() {
           </Text>
         </Card>
         {mustTransfer ? (
-          <Text tone="danger">{t('errors.OWNER_MUST_TRANSFER')}</Text>
+          <Text tone="danger">{t('settings.deleteAccountTransferFirst', { names: blocking.map((f) => f.name).join(', ') })}</Text>
         ) : null}
         <TextField label={t('settings.deleteAccountConfirm')} value={confirm} onChangeText={setConfirm} autoCapitalize="characters" autoCorrect={false} />
         <Button

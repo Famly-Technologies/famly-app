@@ -3,9 +3,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, typ
 
 import { PLAN_ENTITLEMENTS, type Entitlements } from '@/features/subscription/entitlements';
 import { useSubscriptionAutoSync } from '@/features/subscription/useSubscriptionAutoSync';
+import { loadActiveFamilyId, resolveActiveFamily, saveActiveFamilyId } from '@/features/family/activeFamily';
 import { canViewFinance, isAdminRole } from '@/features/family/permissions';
 import { qk } from '@/lib/query';
-import { getEntitlements, getFamily, getMembers, getMembership, getSubscription, type MemberInfo } from '@/services/family';
+import { getEntitlements, getFamily, getMembers, getSubscription, listMyFamilies, type MemberInfo, type MyFamily } from '@/services/family';
 import { getProfile } from '@/services/profile';
 import type { FamilyRole, FamilyRow, ProfileRow, SubscriptionRow } from '@/types/database';
 
@@ -15,7 +16,10 @@ import { useI18n } from './I18nProvider';
 interface FamilyContextValue {
   userId: string | null;
   profile: ProfileRow | null;
+  /** The family that is open now. */
   family: FamilyRow | null;
+  /** Every family the user belongs to, including the open one. */
+  families: MyFamily[];
   role: FamilyRole | null;
   isAdmin: boolean;
   canSeeFinance: boolean;
@@ -28,6 +32,8 @@ interface FamilyContextValue {
   memberName: (userId: string | null | undefined) => string;
   member: (userId: string | null | undefined) => MemberInfo | undefined;
   refresh: () => Promise<void>;
+  /** Opens another of the user's families (also one just created or joined). Rejects if it cannot be loaded. */
+  switchFamily: (familyId: string) => Promise<void>;
 }
 
 const FamilyContext = createContext<FamilyContextValue | null>(null);
@@ -45,9 +51,19 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   const membershipQ = useQuery({
     queryKey: qk.membership(userId ?? ''),
     enabled: !!userId,
-    queryFn: () => getMembership(userId as string),
+    queryFn: () => listMyFamilies(userId as string),
   });
-  const familyId = membershipQ.data?.family_id ?? null;
+  // Local to this device, so it must resolve offline too.
+  const activeQ = useQuery({
+    queryKey: qk.activeFamily(userId ?? ''),
+    enabled: !!userId,
+    queryFn: () => loadActiveFamilyId(userId as string),
+    staleTime: Infinity,
+    networkMode: 'always',
+  });
+  const families = useMemo(() => membershipQ.data ?? [], [membershipQ.data]);
+  const active = activeQ.isPending ? null : resolveActiveFamily(families, activeQ.data);
+  const familyId = active?.id ?? null;
 
   const familyQ = useQuery({ queryKey: qk.family(familyId ?? ''), enabled: !!familyId, queryFn: () => getFamily(familyId as string) });
   const membersQ = useQuery({ queryKey: qk.members(familyId ?? ''), enabled: !!familyId, queryFn: () => getMembers(familyId as string) });
@@ -76,7 +92,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   useSubscriptionAutoSync(familyId, subscriptionQ.data?.provider);
 
   const members = useMemo(() => membersQ.data ?? [], [membersQ.data]);
-  const role = membershipQ.data?.role ?? null;
+  const role = active?.role ?? null;
   const family = familyId ? (familyQ.data ?? null) : null;
 
   const member = useCallback((id: string | null | undefined) => (id ? members.find((m) => m.id === id) : undefined), [members]);
@@ -98,14 +114,31 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     ]);
   }, [client, familyId, userId]);
 
+  const switchFamily = useCallback(
+    async (id: string) => {
+      if (!userId) return;
+      // Load first: the open family stays on screen until the next one is ready.
+      await Promise.all([
+        client.fetchQuery({ queryKey: qk.family(id), queryFn: () => getFamily(id) }),
+        client.fetchQuery({ queryKey: qk.members(id), queryFn: () => getMembers(id) }),
+        client.prefetchQuery({ queryKey: qk.entitlements(id), queryFn: () => getEntitlements(id) }),
+      ]);
+      await saveActiveFamilyId(userId, id);
+      client.setQueryData(qk.activeFamily(userId), id);
+      await client.invalidateQueries({ queryKey: qk.membership(userId) });
+    },
+    [client, userId],
+  );
+
   const loading =
-    !!userId && (profileQ.isPending || membershipQ.isPending || (!!familyId && (familyQ.isPending || membersQ.isPending)));
+    !!userId && (profileQ.isPending || membershipQ.isPending || activeQ.isPending || (!!familyId && (familyQ.isPending || membersQ.isPending)));
 
   const value = useMemo<FamilyContextValue>(
     () => ({
       userId,
       profile: profileQ.data ?? null,
       family,
+      families,
       role,
       isAdmin: isAdminRole(role),
       canSeeFinance: family ? canViewFinance(role, family.finance_visibility) : false,
@@ -117,6 +150,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       memberName,
       member,
       refresh,
+      switchFamily,
     }),
     [
       userId,
@@ -125,6 +159,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       membershipQ.error,
       familyQ.error,
       family,
+      families,
       role,
       members,
       subscriptionQ.data,
@@ -133,6 +168,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       memberName,
       member,
       refresh,
+      switchFamily,
     ],
   );
 

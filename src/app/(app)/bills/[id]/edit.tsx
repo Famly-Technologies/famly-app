@@ -12,7 +12,7 @@ export default function EditBillScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { familyId } = useCurrentFamily();
   const invalidate = useInvalidate();
-  const q = useQuery({ queryKey: qk.bill(familyId, id), queryFn: () => getBill(id) });
+  const q = useQuery({ queryKey: qk.bill(familyId, id), queryFn: () => getBill(familyId, id) });
   if (q.isPending) return <LoadingState />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   return (

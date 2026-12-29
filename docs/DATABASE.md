@@ -10,7 +10,7 @@ gains nothing.
 - **Money is `bigint` sen** (RM1.00 = 100) with `check (amount_sen > 0 and amount_sen <= 1e9)`. No floats anywhere.
 - **Dates use the Malaysian calendar.** Due dates and expense dates are `date`.
   `public.today_kl()` gives "today" in Asia/Kuala_Lumpur. Event times are `timestamptz`.
-- **One family per user** in the MVP: `unique (family_members.user_id)`.
+- **Up to three families per user**, enforced by `enforce_member_limit()` (`FAMILY_LIMIT_REACHED`). Records, roles and subscriptions belong to a family, never to a user.
   Exactly one OWNER per family: partial unique index.
 - **Same-family integrity**: child rows carry `family_id` and use composite
   foreign keys `(parent_id, family_id)`, so an item can never point into another

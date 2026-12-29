@@ -15,7 +15,9 @@ export default function AppLayout() {
   // While leaving/deleting a family the guard switches groups; render nothing
   // meanwhile so screens that require a family never mount without one.
   if (!family || !userId) return null;
-  return <AppShell />;
+  // Keyed by family: switching starts every screen afresh, so no filter, draft or
+  // selection from one family can carry over to another.
+  return <AppShell key={family.id} />;
 }
 
 function AppShell() {
@@ -64,6 +66,8 @@ function AppShell() {
 
       <Stack.Screen name="family/index" options={{ title: t('family.title') }} />
       <Stack.Screen name="family/invite" options={{ title: t('family.invite') }} />
+      <Stack.Screen name="family/create" options={{ title: t('setup.createFamily'), ...modal }} />
+      <Stack.Screen name="family/join" options={{ title: t('setup.joinFamily'), ...modal }} />
       <Stack.Screen name="family/edit" options={{ title: t('family.editFamily'), ...modal }} />
 
       <Stack.Screen name="settings/index" options={{ title: t('settings.title') }} />

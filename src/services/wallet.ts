@@ -20,8 +20,8 @@ export async function listTransactions(familyId: string, filters: WalletFilters,
   return unwrap(await q.order('occurred_on', { ascending: false }).order('created_at', { ascending: false }).limit(limit));
 }
 
-export async function getTransaction(id: string): Promise<WalletTransactionRow> {
-  const row = unwrap(await supabase.from('wallet_transactions').select('*').eq('id', id).maybeSingle());
+export async function getTransaction(familyId: string, id: string): Promise<WalletTransactionRow> {
+  const row = unwrap(await supabase.from('wallet_transactions').select('*').eq('family_id', familyId).eq('id', id).maybeSingle());
   if (!row) throw new AppError('NOT_FOUND');
   return row;
 }

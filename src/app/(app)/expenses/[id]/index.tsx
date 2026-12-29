@@ -32,7 +32,7 @@ export default function ExpenseDetailScreen() {
   const { busy, run } = useAction();
   const [paying, setPaying] = useState<ExpenseParticipantRow | null>(null);
 
-  const q = useQuery({ queryKey: qk.expense(familyId, id), queryFn: () => getExpense(id) });
+  const q = useQuery({ queryKey: qk.expense(familyId, id), queryFn: () => getExpense(familyId, id) });
 
   if (q.isPending) return <LoadingState />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;

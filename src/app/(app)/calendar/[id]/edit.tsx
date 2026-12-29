@@ -12,7 +12,7 @@ export default function EditEventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { familyId } = useCurrentFamily();
   const invalidate = useInvalidate();
-  const q = useQuery({ queryKey: qk.event(familyId, id), queryFn: () => getEvent(id) });
+  const q = useQuery({ queryKey: qk.event(familyId, id), queryFn: () => getEvent(familyId, id) });
   if (q.isPending) return <LoadingState />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   return (

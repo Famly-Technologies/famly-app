@@ -23,7 +23,7 @@ export default function WalletEntryScreen() {
   const invalidate = useInvalidate();
   const { show } = useToast();
   const { busy, run } = useAction();
-  const q = useQuery({ queryKey: [...qk.wallet(familyId), 'detail', id], queryFn: () => getTransaction(id), enabled: canSeeFinance });
+  const q = useQuery({ queryKey: [...qk.wallet(familyId), 'detail', id], queryFn: () => getTransaction(familyId, id), enabled: canSeeFinance });
 
   if (!canSeeFinance) return <WalletRestricted />;
   if (q.isPending) return <LoadingState />;

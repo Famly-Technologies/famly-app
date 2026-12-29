@@ -21,8 +21,30 @@ export interface MemberInfo {
   joinedAt: string;
 }
 
-export async function getMembership(userId: string): Promise<FamilyMemberRow | null> {
-  return unwrap(await supabase.from('family_members').select('*').eq('user_id', userId).maybeSingle());
+/** One of the signed-in user's families, with their own role in it. */
+export interface MyFamily {
+  id: string;
+  name: string;
+  avatarPath: string | null;
+  role: FamilyRole;
+  memberCount: number;
+}
+
+/** The user's families, oldest membership first. RLS returns only rows of families they belong to. */
+export async function listMyFamilies(userId: string): Promise<MyFamily[]> {
+  const [membersRes, familiesRes] = await Promise.all([supabase.from('family_members').select('*'), supabase.from('families').select('*')]);
+  const members: FamilyMemberRow[] = unwrap(membersRes);
+  const families = new Map(unwrap(familiesRes).map((f: FamilyRow) => [f.id, f]));
+  return members
+    .filter((m) => m.user_id === userId)
+    .sort((a, b) => a.joined_at.localeCompare(b.joined_at))
+    .map((m) => ({
+      id: m.family_id,
+      name: families.get(m.family_id)?.name ?? '—',
+      avatarPath: families.get(m.family_id)?.avatar_path ?? null,
+      role: m.role,
+      memberCount: members.filter((x) => x.family_id === m.family_id).length,
+    }));
 }
 
 export async function getFamily(familyId: string): Promise<FamilyRow> {

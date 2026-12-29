@@ -10,10 +10,11 @@ function platform(): 'ios' | 'android' | 'web' | null {
 }
 
 /**
- * Sends feedback to the team. The server attaches the user and family from the
- * session; only the app version and platform are added here to help reproduce bugs.
+ * Sends feedback to the team. The server takes the user from the session and
+ * keeps the family only if they belong to it; the app version and platform help
+ * reproduce bugs.
  */
-export async function submitFeedback(input: { category: FeedbackCategory; message: string; rating: number | null }): Promise<void> {
+export async function submitFeedback(input: { familyId: string; category: FeedbackCategory; message: string; rating: number | null }): Promise<void> {
   unwrap(
     await supabase.rpc('submit_feedback', {
       p_category: input.category,
@@ -21,6 +22,7 @@ export async function submitFeedback(input: { category: FeedbackCategory; messag
       p_rating: input.rating,
       p_app_version: Constants.expoConfig?.version ?? null,
       p_platform: platform(),
+      p_family_id: input.familyId,
     }),
   );
 }

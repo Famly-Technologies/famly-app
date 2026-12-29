@@ -24,7 +24,7 @@ export default function EventDetailScreen() {
   const invalidate = useInvalidate();
   const { show } = useToast();
   const { run } = useAction();
-  const q = useQuery({ queryKey: qk.event(familyId, id), queryFn: () => getEvent(id) });
+  const q = useQuery({ queryKey: qk.event(familyId, id), queryFn: () => getEvent(familyId, id) });
 
   if (q.isPending) return <LoadingState />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;

@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { InstallAppButton } from '@/components/app/InstallApp';
 import { Tip } from '@/components/app/Tip';
 import { PlusBanner } from '@/components/app/Plus';
+import { FamilySwitcher } from '@/components/family/FamilySwitcher';
 import { HomeGoals } from '@/components/goals/HomeGoals';
 import { ActivityItem, BillCard, EventRow } from '@/components/app/ItemCards';
 import { Avatar, AvatarStack, Badge, Card, EmptyState, IconButton, Screen, SectionHeader, Skeleton, Text } from '@/components/ui';
@@ -60,6 +61,7 @@ export default function Home() {
   const { family, profile, members, userId, canSeeFinance, entitlements } = useCurrentFamily();
   const invalidate = useInvalidate();
   const [refreshing, setRefreshing] = useState(false);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
 
   const totals = useWalletTotals(canSeeFinance);
   const month = useWalletMonthly(1, canSeeFinance);
@@ -96,7 +98,7 @@ export default function Home() {
     <Screen safeTop refreshing={refreshing} onRefresh={onRefresh}>
       {/* Header */}
       <View style={styles.header}>
-        <Pressable onPress={() => router.push('/family')} accessibilityRole="button" accessibilityLabel={t('home.familySettings')} style={styles.headerLeft}>
+        <Pressable onPress={() => setSwitcherOpen(true)} accessibilityRole="button" accessibilityLabel={`${family.name}, ${t('family.switchOrAdd')}`} style={styles.headerLeft}>
           <Avatar name={family.name} path={family.avatar_path} bucket="family-images" size={44} seed={family.id} />
           <View style={styles.flex}>
             <Text variant="caption" tone="muted">
@@ -107,6 +109,7 @@ export default function Home() {
               <Text variant="heading" numberOfLines={1} style={styles.shrink}>
                 {family.name}
               </Text>
+              <Ionicons name="chevron-down" size={18} color={colors.textSubtle} />
               {/* Server entitlements, not the raw row: an expired subscription row still says PLUS. */}
               {entitlements.plan === 'PLUS' ? <Badge label="PLUS" tone="plus" icon="star" /> : null}
             </View>
@@ -115,6 +118,7 @@ export default function Home() {
         <InstallAppButton />
         <IconButton icon="settings-outline" accessibilityLabel={t('settings.title')} onPress={() => router.push('/settings')} filled />
       </View>
+      <FamilySwitcher visible={switcherOpen} onClose={() => setSwitcherOpen(false)} />
 
       <Tip id="home.wallet" />
       {/* Wallet overview */}

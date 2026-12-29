@@ -16,8 +16,8 @@ export async function listBills(familyId: string): Promise<BillRow[]> {
   );
 }
 
-export async function getBill(id: string): Promise<BillRow> {
-  const row = unwrap(await supabase.from('bills').select('*').eq('id', id).maybeSingle());
+export async function getBill(familyId: string, id: string): Promise<BillRow> {
+  const row = unwrap(await supabase.from('bills').select('*').eq('family_id', familyId).eq('id', id).maybeSingle());
   if (!row) throw new AppError('NOT_FOUND');
   return row;
 }

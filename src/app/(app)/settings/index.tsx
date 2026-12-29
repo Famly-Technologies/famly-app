@@ -2,10 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { InstallAppRow } from '@/components/app/InstallApp';
 import { PlusBanner } from '@/components/app/Plus';
+import { FamilySwitcher } from '@/components/family/FamilySwitcher';
 import { Avatar, Badge, Card, Divider, ListRow, Screen, SectionHeader, SegmentedControl, Text, useToast } from '@/components/ui';
 import { useTips } from '@/features/tips/useTips';
 import { useAction } from '@/hooks/useAction';
@@ -29,6 +31,7 @@ export default function SettingsScreen() {
   const client = useQueryClient();
   const { run } = useAction();
   const tips = useTips();
+  const [switcherOpen, setSwitcherOpen] = useState(false);
   const { show } = useToast();
 
   const changeLanguage = (lang: Language) => {
@@ -71,6 +74,8 @@ export default function SettingsScreen() {
       <Card padded={false}>
         <ListRow icon="people-outline" title={family.name} subtitle={t('family.title')} chevron onPress={() => router.push('/family')} />
         <Divider />
+        <ListRow icon="swap-horizontal-outline" title={t('family.switchOrAdd')} chevron onPress={() => setSwitcherOpen(true)} />
+        <Divider />
         <ListRow
           icon="sparkles-outline"
           title={t('settings.subscription')}
@@ -83,6 +88,8 @@ export default function SettingsScreen() {
         <Divider />
         <ListRow icon="pulse-outline" title={t('settings.activity')} chevron onPress={() => router.push('/activity')} />
       </Card>
+
+      <FamilySwitcher visible={switcherOpen} onClose={() => setSwitcherOpen(false)} />
 
       <SectionHeader title={t('settings.appearance')} />
       <SegmentedControl

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 
+import { LegalLink } from '@/components/app/LegalLink';
 import { Badge, Button, Card, Divider, Screen, SectionHeader, SegmentedControl, Text, useToast } from '@/components/ui';
 import { PLUS_PRICING, subscriptionDisplayState, yearlyComparison, yearlySavingsPercent } from '@/features/subscription/entitlements';
 import { getBillingProvider, manageSubscriptionsUrl, type PurchaseOutcome } from '@/features/subscription/provider';
@@ -24,7 +25,7 @@ const FEATURES = [
 
 export default function SubscriptionScreen() {
   const { t, formatDate } = useI18n();
-  const { familyId, subscription, isAdmin, refresh } = useCurrentFamily();
+  const { familyId, family, families, subscription, isAdmin, refresh } = useCurrentFamily();
   const { show } = useToast();
   const { busy, run } = useAction();
   const [period, setPeriod] = useState<BillingPeriod>('YEARLY');
@@ -58,7 +59,7 @@ export default function SubscriptionScreen() {
         <Text variant="title" tone="hero" style={styles.mt}>
           {isPlus ? t('subscription.plusActive') : t('subscription.upgradeTitle')}
         </Text>
-        <Text tone="heroMuted">{t('subscription.subtitle')}</Text>
+        <Text tone="heroMuted">{families.length > 1 ? t('subscription.onlyThisFamily', { name: family.name }) : t('subscription.subtitle')}</Text>
         <Text variant="bodyStrong" tone="hero" style={styles.mt}>
           {state === 'active'
             ? t('subscription.statusActive', { date: endDate })
@@ -214,6 +215,10 @@ export default function SubscriptionScreen() {
           {t(Platform.OS === 'web' ? 'subscription.billingNoteWeb' : 'subscription.billingNote')}
         </Text>
       )}
+      {/* App Store guideline 3.1.2: the subscription screen must link to the terms and privacy policy. */}
+      <Text variant="caption" tone="muted" align="center" style={styles.mt}>
+        <LegalLink page="terms" /> · <LegalLink page="privacy" />
+      </Text>
     </Screen>
   );
 }

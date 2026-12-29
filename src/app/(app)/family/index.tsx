@@ -24,6 +24,7 @@ import {
   setMemberRole,
   updateFamily,
   type MemberInfo,
+  type MyFamily,
 } from '@/services/family';
 import { listFolder, removeImages } from '@/services/storage';
 import { spacing } from '@/theme/tokens';
@@ -31,7 +32,7 @@ import type { FinanceVisibility } from '@/types/database';
 
 export default function FamilyScreen() {
   const { t, formatDate } = useI18n();
-  const { familyId, family, members, role, isAdmin, userId, entitlements, memberName, refresh } = useCurrentFamily();
+  const { familyId, family, families, switchFamily, members, role, isAdmin, userId, entitlements, memberName, refresh } = useCurrentFamily();
   const transfer = usePendingTransfer();
   const invalidate = useInvalidate();
   const client = useQueryClient();
@@ -51,9 +52,19 @@ export default function FamilyScreen() {
     await Promise.all([invalidate('members', 'transfers', 'activity'), client.invalidateQueries({ queryKey: qk.membership(userId) })]);
   };
 
+  /** After leaving or deleting: open another of the user's families, else go back to family setup. */
   const exitFamily = async () => {
-    client.clear();
-    router.replace('/');
+    const rest = families.filter((f) => f.id !== familyId);
+    const next = rest[0];
+    const opened = next ? await switchFamily(next.id).then(() => true, () => false) : false;
+    // Say at once that this family is gone. Clearing the cache would not: mounted
+    // screens keep showing the last result they received.
+    client.setQueryData<MyFamily[]>(qk.membership(userId), rest);
+    client.removeQueries({ queryKey: [familyId] });
+    client.removeQueries({ queryKey: qk.family(familyId) });
+    void client.invalidateQueries({ queryKey: qk.membership(userId) });
+    router.replace(next ? '/home' : '/');
+    if (next && opened) show(t('family.switched', { name: next.name }));
   };
 
   const onLeave = async () => {

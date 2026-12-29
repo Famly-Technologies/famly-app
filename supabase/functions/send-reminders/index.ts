@@ -20,8 +20,8 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
 const COPY = {
-  en: { title: 'You have unsettled split bills', body: (amount: string) => `You owe ${amount} in total.` },
-  ms: { title: 'Anda ada bil kongsi yang belum selesai', body: (amount: string) => `Jumlah hutang anda ${amount}.` },
+  en: { title: 'You have unsettled split bills', body: (family: string, amount: string) => `${family}: you owe ${amount} in total.` },
+  ms: { title: 'Anda ada bil kongsi yang belum selesai', body: (family: string, amount: string) => `${family}: jumlah hutang anda ${amount}.` },
 } as const;
 
 function formatSen(sen: number): string {
@@ -73,13 +73,14 @@ Deno.serve(async (req) => {
       .insert({ user_id: userId, kind: 'settlement_weekly', entity_id: familyId, ref_date: refDate });
     if (logError) continue;
 
-    const [{ data: tokens }, { data: profile }] = await Promise.all([
+    const [{ data: tokens }, { data: profile }, { data: family }] = await Promise.all([
       supabase.from('push_tokens').select('token').eq('user_id', userId),
       supabase.from('profiles').select('preferred_language').eq('id', userId).maybeSingle(),
+      supabase.from('families').select('name').eq('id', familyId).maybeSingle(),
     ]);
     const copy = profile?.preferred_language === 'ms' ? COPY.ms : COPY.en;
     for (const t of tokens ?? []) {
-      messages.push({ to: t.token, title: copy.title, body: copy.body(formatSen(sen)), data: { url: '/expenses/balances' }, sound: 'default' });
+      messages.push({ to: t.token, title: copy.title, body: copy.body(family?.name ?? 'Famly', formatSen(sen)), data: { url: '/expenses/balances', familyId }, sound: 'default' });
     }
   }
 

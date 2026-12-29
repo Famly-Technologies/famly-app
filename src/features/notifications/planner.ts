@@ -13,6 +13,7 @@ export interface PlannedReminder {
   kind: 'bill_upcoming' | 'bill_overdue' | 'event';
   fireAt: string; // UTC ISO
   entityId: string;
+  familyId: string;
   /** Data for building localized copy. */
   meta: { name: string; amountSen?: number; dueDate?: string; startsAt?: string; daysBefore?: number };
 }
@@ -43,6 +44,7 @@ export function planReminders(input: {
           kind: 'bill_upcoming',
           fireAt,
           entityId: bill.id,
+          familyId: bill.family_id,
           meta: { name: bill.name, amountSen: bill.amount_sen, dueDate: bill.next_due_date, daysBefore: bill.reminder_days_before },
         });
       }
@@ -56,6 +58,7 @@ export function planReminders(input: {
           kind: 'bill_overdue',
           fireAt,
           entityId: bill.id,
+          familyId: bill.family_id,
           meta: { name: bill.name, amountSen: bill.amount_sen, dueDate: bill.next_due_date },
         });
       }
@@ -77,6 +80,7 @@ export function planReminders(input: {
           kind: 'event',
           fireAt: new Date(ms).toISOString(),
           entityId: occ.event.id,
+          familyId: occ.event.family_id,
           meta: { name: occ.event.title, startsAt: occ.startsAt },
         });
       }

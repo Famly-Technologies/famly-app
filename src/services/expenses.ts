@@ -47,8 +47,8 @@ export interface ExpenseDetail {
   walletLinked: boolean;
 }
 
-export async function getExpense(id: string): Promise<ExpenseDetail> {
-  const expense = unwrap(await supabase.from('expenses').select('*').eq('id', id).maybeSingle());
+export async function getExpense(familyId: string, id: string): Promise<ExpenseDetail> {
+  const expense = unwrap(await supabase.from('expenses').select('*').eq('family_id', familyId).eq('id', id).maybeSingle());
   if (!expense) throw new AppError('NOT_FOUND');
   const [participants, settlements, wallet] = await Promise.all([
     supabase.from('expense_participants').select('*').eq('expense_id', id).order('position'),

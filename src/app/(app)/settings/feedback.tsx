@@ -9,6 +9,7 @@ import { FormTextField } from '@/components/form/FormFields';
 import { Button, ChipGroup, EmptyState, Screen, Text } from '@/components/ui';
 import { useAction } from '@/hooks/useAction';
 import { feedbackSchema, type FeedbackValues } from '@/lib/validation';
+import { useCurrentFamily } from '@/providers/FamilyProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { useAppTheme } from '@/providers/ThemeProvider';
 import { submitFeedback } from '@/services/feedback';
@@ -16,6 +17,7 @@ import { spacing } from '@/theme/tokens';
 
 export default function FeedbackScreen() {
   const { t } = useI18n();
+  const { familyId } = useCurrentFamily();
   const { busy, run } = useAction();
   const [sent, setSent] = useState(false);
   const { control, handleSubmit, setValue } = useForm<FeedbackValues>({
@@ -26,7 +28,7 @@ export default function FeedbackScreen() {
 
   const submit = handleSubmit((v) =>
     run(async () => {
-      await submitFeedback({ category: v.category, message: v.message, rating: v.rating });
+      await submitFeedback({ familyId, category: v.category, message: v.message, rating: v.rating });
       setSent(true);
     }),
   );

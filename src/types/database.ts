@@ -470,6 +470,7 @@ export type Database = {
           p_rating?: number | null;
           p_app_version?: string | null;
           p_platform?: 'ios' | 'android' | 'web' | null;
+          p_family_id?: string | null;
         };
         Returns: undefined;
       };

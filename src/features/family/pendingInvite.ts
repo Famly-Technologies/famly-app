@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export const PENDING_INVITE_KEY = 'famly.pendingInviteCode';
+// Not the old 'famly.pendingInviteCode': codes left there by users who already had a
+// family were never used, and would now send them to the join screen.
+export const PENDING_INVITE_KEY = 'famly.pendingInvite';
 
 export async function takePendingInvite(): Promise<string | null> {
   try {

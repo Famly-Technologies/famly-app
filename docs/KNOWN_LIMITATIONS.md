@@ -12,7 +12,7 @@ Famly is an MVP. It is **not production-ready** until the items marked
 - **Push delivery** is untested end to end (needs EAS credentials and a physical device). Push receipts are not processed.
 
 ## Product scope
-- A user can belong to only **one family** (MVP rule enforced by a unique index).
+- A user can belong to at most **three families**. There is no combined view across families, records cannot be moved between them, and Plus is bought per family.
 - Currency is MYR only. The timezone is fixed to Asia/Kuala_Lumpur (UTC+8, no DST) for all users.
 - Recurring calendar events are edited/deleted as a whole series (no per-occurrence exceptions).
 - Calendar loads one-off events from 60 days ago or from the start of the viewed range, whichever is earlier.

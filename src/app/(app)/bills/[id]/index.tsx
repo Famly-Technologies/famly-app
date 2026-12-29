@@ -28,7 +28,7 @@ export default function BillDetailScreen() {
   const { show } = useToast();
   const { busy, run } = useAction();
   const [paying, setPaying] = useState(false);
-  const q = useQuery({ queryKey: qk.bill(familyId, id), queryFn: () => getBill(id) });
+  const q = useQuery({ queryKey: qk.bill(familyId, id), queryFn: () => getBill(familyId, id) });
   const payments = useBillPayments(id);
 
   if (q.isPending) return <LoadingState />;
