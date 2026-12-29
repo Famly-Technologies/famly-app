@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { isSupabaseConfigured } from '@/lib/env';
 import { queryClient } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
+import { clearPhotos } from '@/services/photos';
 
 interface AuthContextValue {
   session: Session | null;
@@ -81,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         writeRecoveryUserId(null);
         // Drop every cached query so no data leaks between accounts.
         queryClient.clear();
+        void clearPhotos();
       }
     });
     return () => {

@@ -5,15 +5,12 @@ import { AppError, toAppError } from '@/lib/errors';
 import { qk } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 
-export type Bucket = 'avatars' | 'family-images';
+import { loadPhoto, PHOTO_STALE_MS, shrinkPhoto } from './photos';
+import type { Bucket, PickedImage } from './photoTypes';
 
-const SIGNED_URL_TTL_SECONDS = 60 * 60;
+export type { Bucket, PickedImage } from './photoTypes';
+
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-export interface PickedImage {
-  uri: string;
-  mimeType: string;
-}
 
 /** Opens the photo library with a square crop. Returns null if cancelled. */
 export async function pickImage(): Promise<PickedImage | null> {
@@ -30,7 +27,7 @@ export async function pickImage(): Promise<PickedImage | null> {
   if (result.canceled || result.assets.length === 0) return null;
   const asset = result.assets[0];
   const mimeType = asset.mimeType && ALLOWED_TYPES.includes(asset.mimeType) ? asset.mimeType : 'image/jpeg';
-  return { uri: asset.uri, mimeType };
+  return shrinkPhoto({ uri: asset.uri, mimeType });
 }
 
 /**
@@ -60,16 +57,13 @@ export async function listFolder(bucket: Bucket, folder: string): Promise<string
   return (data ?? []).map((f) => `${folder}/${f.name}`);
 }
 
-/** Signed URL for a private object, cached slightly shorter than its TTL. */
-export function useSignedUrl(bucket: Bucket, path: string | null | undefined) {
+/** A private photo, kept on the device after the first load (see photos.ts / photos.web.ts). */
+export function usePhoto(bucket: Bucket, path: string | null | undefined) {
   return useQuery({
-    queryKey: qk.avatarUrl(bucket, path ?? ''),
+    queryKey: qk.photo(bucket, path ?? ''),
     enabled: !!path,
-    staleTime: (SIGNED_URL_TTL_SECONDS - 300) * 1000,
-    queryFn: async () => {
-      const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path as string, SIGNED_URL_TTL_SECONDS);
-      if (error) throw toAppError(error);
-      return data.signedUrl;
-    },
+    staleTime: PHOTO_STALE_MS,
+    gcTime: Infinity,
+    queryFn: () => loadPhoto(bucket, path as string),
   });
 }

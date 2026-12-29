@@ -49,5 +49,5 @@ export const qk = {
   events: (familyId: string) => [familyId, 'events'] as const,
   event: (familyId: string, id: string) => [familyId, 'events', 'detail', id] as const,
   notificationPrefs: (userId: string) => ['notificationPrefs', userId] as const,
-  avatarUrl: (bucket: string, path: string) => ['signedUrl', bucket, path] as const,
+  photo: (bucket: string, path: string) => ['photo', bucket, path] as const,
 };

@@ -1,12 +1,14 @@
 /* Famly service worker.
  *
  * Purpose: make the web app installable and let it open without a connection.
- * It only ever caches this origin's app shell and build files. Requests to other
+ * This worker only ever caches this origin's app shell and build files. Requests to other
  * origins (Supabase, RevenueCat, Stripe) are never intercepted, so family and
  * financial data is never written to this cache.
  */
 const SHELL_CACHE = 'famly-shell-v1';
 const STATIC_CACHE = 'famly-static-v1';
+// Written by the app itself (src/services/photos.web.ts); listed so it is not deleted here.
+const PHOTO_CACHE = 'famly-photos-v1';
 const STATIC_LIMIT = 80;
 const SHELL = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
@@ -20,7 +22,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const keep = [SHELL_CACHE, STATIC_CACHE];
+  const keep = [SHELL_CACHE, STATIC_CACHE, PHOTO_CACHE];
   event.waitUntil(
     caches
       .keys()

@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAppTheme } from '@/providers/ThemeProvider';
-import { useSignedUrl, type Bucket } from '@/services/storage';
+import { usePhoto, type Bucket } from '@/services/storage';
 import { categoryColors } from '@/theme/tokens';
 
 import { Text } from './Text';
@@ -32,8 +33,12 @@ export interface AvatarProps {
 
 export function Avatar({ name, path, bucket = 'avatars', size = 40, seed, ring = false }: AvatarProps) {
   const { colors } = useAppTheme();
-  const { data: url } = useSignedUrl(bucket, path);
-  const bg = colorFor(seed ?? name ?? '?');
+  const { data: photo, isError } = usePhoto(bucket, path);
+  const [brokenUri, setBrokenUri] = useState<string | null>(null);
+  // Coloured initials mean "no photo". While a photo is on its way the circle stays
+  // neutral, so one does not flash into the other.
+  const showInitials = !path || isError || (!!photo && photo.uri === brokenUri);
+  const bg = showInitials ? colorFor(seed ?? name ?? '?') : colors.surfaceAlt;
   return (
     <View
       accessibilityRole="image"
@@ -43,11 +48,16 @@ export function Avatar({ name, path, bucket = 'avatars', size = 40, seed, ring =
         { width: size, height: size, borderRadius: size / 2, backgroundColor: bg },
         ring && { borderWidth: 2, borderColor: colors.surface },
       ]}>
-      {url ? (
-        <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" transition={150} />
-      ) : (
+      {photo && !showInitials ? (
+        <Image
+          source={photo}
+          style={{ width: size, height: size, borderRadius: size / 2 }}
+          contentFit="cover"
+          onError={() => setBrokenUri(photo.uri)}
+        />
+      ) : showInitials ? (
         <Text style={{ color: '#FFFFFF', fontSize: size * 0.38, lineHeight: size * 0.46, fontWeight: '700' }}>{initials(name)}</Text>
-      )}
+      ) : null}
     </View>
   );
 }
