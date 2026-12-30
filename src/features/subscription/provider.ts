@@ -6,8 +6,8 @@ import { AppError, toAppError, unwrap } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import type { BillingPeriod } from '@/types/database';
 
-import { PLUS_PRICING } from './entitlements';
-import { Purchases, PURCHASES_ERROR_CODE, type PurchasesError } from './rcNative';
+import { PLUS_PRICING, type PlanPricesSen } from './entitlements';
+import { Purchases, PURCHASES_ERROR_CODE, type PurchasesError, type PurchasesPackage } from './rcNative';
 import { webBilling } from './webBilling';
 
 /**
@@ -135,6 +135,15 @@ async function syncAfterPurchase(familyId: string): Promise<PurchaseOutcome> {
   return outcome;
 }
 
+/** The store package for a period, or a BILLING_UNAVAILABLE error when it is not on sale. */
+async function findPackage(period: BillingPeriod): Promise<PurchasesPackage> {
+  const offerings = await Purchases.getOfferings();
+  // Google Play ids look like "<product>:<base plan>".
+  const pkg = offerings.current?.availablePackages.find((p) => p.product.identifier.split(':')[0] === PLUS_PRICING[period].productId);
+  if (!pkg) throw new AppError('BILLING_UNAVAILABLE');
+  return pkg;
+}
+
 function isCancelled(error: unknown): boolean {
   return typeof error === 'object' && error !== null && (error as Partial<PurchasesError>).code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
 }
@@ -145,12 +154,7 @@ const revenueCatProvider: BillingProvider = {
   async purchase(familyId, period) {
     try {
       await identifyFamily(familyId);
-      const productId = PLUS_PRICING[period].productId;
-      const offerings = await Purchases.getOfferings();
-      // Google Play ids look like "<product>:<base plan>".
-      const pkg = offerings.current?.availablePackages.find((p) => p.product.identifier.split(':')[0] === productId);
-      if (!pkg) throw new AppError('BILLING_UNAVAILABLE');
-      await Purchases.purchasePackage(pkg);
+      await Purchases.purchasePackage(await findPackage(period));
     } catch (error) {
       if (isCancelled(error)) return 'cancelled';
       if (error instanceof AppError) throw error;
@@ -204,6 +208,32 @@ export function canSyncSubscription(): boolean {
  */
 export async function syncSubscription(familyId: string): Promise<void> {
   await syncWithServer(familyId);
+}
+
+export interface StorePrices {
+  /** Prices exactly as the store shows them, e.g. "RM 12.90". */
+  monthly: string;
+  yearly: string;
+  /** Amounts for the yearly comparison; null when the store charges in another currency. */
+  sen: PlanPricesSen | null;
+}
+
+/** True when the App Store / Google Play sets the price, so the app must show the store's own amount. */
+export function usesStorePrices(): boolean {
+  return !!revenueCatApiKey();
+}
+
+/** What the store will charge for each period. Never show a hard-coded price in a store build. */
+export async function getStorePrices(familyId: string): Promise<StorePrices> {
+  await identifyFamily(familyId);
+  const monthly = (await findPackage('MONTHLY')).product;
+  const yearly = (await findPackage('YEARLY')).product;
+  const inRinggit = monthly.currencyCode === 'MYR' && yearly.currencyCode === 'MYR';
+  return {
+    monthly: monthly.priceString,
+    yearly: yearly.priceString,
+    sen: inRinggit ? { monthlySen: Math.round(monthly.price * 100), yearlySen: Math.round(yearly.price * 100) } : null,
+  };
 }
 
 export function getBillingProvider(): BillingProvider {

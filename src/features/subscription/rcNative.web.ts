@@ -11,4 +11,4 @@ function unavailable(): never {
 
 export const Purchases = new Proxy({}, { get: unavailable }) as typeof NativePurchases;
 export const PURCHASES_ERROR_CODE = new Proxy({}, { get: unavailable }) as typeof NativeErrorCode;
-export type { PurchasesError } from 'react-native-purchases';
+export type { PurchasesError, PurchasesPackage } from 'react-native-purchases';

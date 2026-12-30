@@ -88,7 +88,7 @@ const en = {
     REMINDER_LIMIT_REACHED: 'Multiple reminders are a Hubna Plus feature.',
     FINANCE_RESTRICTED: 'Only family admins can view or record wallet entries.',
     MOCK_BILLING_DISABLED: 'Test subscriptions are disabled on this server.',
-    BILLING_UNAVAILABLE: 'In-app purchases are not available in this build yet.',
+    BILLING_UNAVAILABLE: 'Purchases are not available right now. Please try again later.',
     PURCHASE_FAILED: 'The purchase could not be completed.',
     BILLING_SYNC_FAILED: 'We could not confirm your subscription yet. Try Restore purchases in a moment.',
     NETWORK: 'No connection. Check your internet and try again.',

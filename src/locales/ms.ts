@@ -91,7 +91,7 @@ const ms: DeepStringRecord<typeof en> = {
     REMINDER_LIMIT_REACHED: 'Beberapa peringatan ialah ciri Hubna Plus.',
     FINANCE_RESTRICTED: 'Hanya pentadbir keluarga boleh melihat atau merekod catatan dompet.',
     MOCK_BILLING_DISABLED: 'Langganan ujian dimatikan pada pelayan ini.',
-    BILLING_UNAVAILABLE: 'Pembelian dalam aplikasi belum tersedia dalam binaan ini.',
+    BILLING_UNAVAILABLE: 'Pembelian tidak tersedia buat masa ini. Sila cuba lagi nanti.',
     PURCHASE_FAILED: 'Pembelian tidak dapat diselesaikan.',
     BILLING_SYNC_FAILED: 'Langganan anda belum dapat disahkan. Cuba Pulihkan Pembelian sebentar lagi.',
     NETWORK: 'Tiada sambungan. Semak internet anda dan cuba lagi.',

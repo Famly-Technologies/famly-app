@@ -4,4 +4,4 @@
  * Web Billing (`webBilling.web.ts`) is used instead.
  */
 export { default as Purchases, PURCHASES_ERROR_CODE } from 'react-native-purchases';
-export type { PurchasesError } from 'react-native-purchases';
+export type { PurchasesError, PurchasesPackage } from 'react-native-purchases';

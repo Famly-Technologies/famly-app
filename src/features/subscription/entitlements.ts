@@ -113,18 +113,26 @@ export const PLUS_PRICING = {
   YEARLY: { priceSen: 9990, productId: 'famly_plus_yearly' },
 } as const;
 
+export interface PlanPricesSen {
+  monthlySen: number;
+  yearlySen: number;
+}
+
+/** Web Billing prices. Store builds use the prices the store reports instead. */
+export const WEB_PRICES: PlanPricesSen = { monthlySen: PLUS_PRICING.MONTHLY.priceSen, yearlySen: PLUS_PRICING.YEARLY.priceSen };
+
 /** The yearly plan against paying monthly for 12 months, in sen. */
-export function yearlyComparison() {
-  const twelveMonthsSen = PLUS_PRICING.MONTHLY.priceSen * 12;
+export function yearlyComparison({ monthlySen, yearlySen }: PlanPricesSen = WEB_PRICES) {
+  const twelveMonthsSen = monthlySen * 12;
   return {
     twelveMonthsSen,
-    savingSen: twelveMonthsSen - PLUS_PRICING.YEARLY.priceSen,
-    perMonthSen: Math.round(PLUS_PRICING.YEARLY.priceSen / 12),
+    savingSen: twelveMonthsSen - yearlySen,
+    perMonthSen: Math.round(yearlySen / 12),
   };
 }
 
 /** Yearly saving vs 12 monthly payments, as an integer percent. */
-export function yearlySavingsPercent(): number {
-  const { twelveMonthsSen, savingSen } = yearlyComparison();
+export function yearlySavingsPercent(prices: PlanPricesSen = WEB_PRICES): number {
+  const { twelveMonthsSen, savingSen } = yearlyComparison(prices);
   return Math.round((savingSen * 100) / twelveMonthsSen);
 }

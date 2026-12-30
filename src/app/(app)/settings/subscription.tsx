@@ -1,10 +1,11 @@
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { LegalLink } from '@/components/app/LegalLink';
 import { Badge, Button, Card, Divider, Screen, SectionHeader, SegmentedControl, Text, useToast } from '@/components/ui';
-import { PLUS_PRICING, subscriptionDisplayState, yearlyComparison, yearlySavingsPercent } from '@/features/subscription/entitlements';
-import { getBillingProvider, manageSubscriptionsUrl, type PurchaseOutcome } from '@/features/subscription/provider';
+import { subscriptionDisplayState, WEB_PRICES, yearlyComparison, yearlySavingsPercent } from '@/features/subscription/entitlements';
+import { getBillingProvider, getStorePrices, manageSubscriptionsUrl, type PurchaseOutcome, usesStorePrices } from '@/features/subscription/provider';
 import { useAction } from '@/hooks/useAction';
 import { klDateOf } from '@/lib/dates';
 import { formatSen } from '@/lib/money';
@@ -32,9 +33,20 @@ export default function SubscriptionScreen() {
   const provider = getBillingProvider();
   const billingOff = provider.id === 'unavailable';
   const state = subscriptionDisplayState(subscription);
-  const compare = yearlyComparison();
   const endDate = subscription?.current_period_end ? formatDate(klDateOf(subscription.current_period_end), 'long') : '';
   const isPlus = state === 'active' || state === 'cancelling';
+
+  // In a store build the App Store / Google Play decides the price, so show exactly what it reports.
+  const fromStore = usesStorePrices();
+  const store = useQuery({ queryKey: ['storePrices', familyId], queryFn: () => getStorePrices(familyId), enabled: fromStore && !isPlus });
+  const sen = fromStore ? (store.data?.sen ?? null) : WEB_PRICES;
+  const compare = sen ? yearlyComparison(sen) : null;
+  const yearlySaves = !!compare && compare.savingSen > 0;
+  const priceFor = (p: BillingPeriod): string | null => {
+    if (sen) return formatSen(p === 'MONTHLY' ? sen.monthlySen : sen.yearlySen);
+    return (p === 'MONTHLY' ? store.data?.monthly : store.data?.yearly) ?? null;
+  };
+  const price = priceFor(period);
 
   // Entitlements are always re-read from the server after any billing action.
   const afterBilling = async (outcome: PurchaseOutcome) => {
@@ -108,36 +120,44 @@ export default function SubscriptionScreen() {
             onChange={setPeriod}
             options={[
               { value: 'MONTHLY', label: t('subscription.monthly') },
-              { value: 'YEARLY', label: `${t('subscription.yearly')} · ${t('subscription.savePercent', { pct: yearlySavingsPercent() })}` },
+              { value: 'YEARLY', label: sen && yearlySaves ? `${t('subscription.yearly')} · ${t('subscription.savePercent', { pct: yearlySavingsPercent(sen) })}` : t('subscription.yearly') },
             ]}
           />
           <View style={styles.priceRow}>
-            {period === 'YEARLY' ? (
+            {period === 'YEARLY' && compare && yearlySaves ? (
               // Decorative for screen readers: the sentence below explains the same amount.
               <Text tone="muted" style={styles.oldPrice} aria-hidden>
                 {formatSen(compare.twelveMonthsSen)}
               </Text>
             ) : null}
             <Text variant="heading">
-              {period === 'MONTHLY'
-                ? t('subscription.perMonth', { price: formatSen(PLUS_PRICING.MONTHLY.priceSen) })
-                : t('subscription.perYear', { price: formatSen(PLUS_PRICING.YEARLY.priceSen) })}
+              {price ? t(period === 'MONTHLY' ? 'subscription.perMonth' : 'subscription.perYear', { price }) : store.isError ? '—' : '…'}
             </Text>
           </View>
-          <Text variant="caption" tone="muted" align="center" style={styles.priceDetail}>
-            {period === 'MONTHLY'
-              ? t('subscription.monthlyDetail', {
-                  full: formatSen(compare.twelveMonthsSen),
-                  yearly: formatSen(PLUS_PRICING.YEARLY.priceSen),
-                  saving: formatSen(compare.savingSen),
-                })
-              : t('subscription.yearlyDetail', {
-                  monthly: formatSen(PLUS_PRICING.MONTHLY.priceSen),
-                  full: formatSen(compare.twelveMonthsSen),
-                  saving: formatSen(compare.savingSen),
-                  perMonth: formatSen(compare.perMonthSen),
-                })}
-          </Text>
+          {sen && compare && yearlySaves ? (
+            <Text variant="caption" tone="muted" align="center" style={styles.priceDetail}>
+              {period === 'MONTHLY'
+                ? t('subscription.monthlyDetail', {
+                    full: formatSen(compare.twelveMonthsSen),
+                    yearly: formatSen(sen.yearlySen),
+                    saving: formatSen(compare.savingSen),
+                  })
+                : t('subscription.yearlyDetail', {
+                    monthly: formatSen(sen.monthlySen),
+                    full: formatSen(compare.twelveMonthsSen),
+                    saving: formatSen(compare.savingSen),
+                    perMonth: formatSen(compare.perMonthSen),
+                  })}
+            </Text>
+          ) : null}
+          {store.isError ? (
+            <View style={styles.actions}>
+              <Text tone="muted" align="center">
+                {t('errors.BILLING_UNAVAILABLE')}
+              </Text>
+              <Button title={t('common.retry')} variant="outline" fullWidth loading={store.isFetching} onPress={() => void store.refetch()} />
+            </View>
+          ) : null}
         </>
       ) : null}
 
@@ -159,7 +179,7 @@ export default function SubscriptionScreen() {
       ) : (
         <View style={styles.actions}>
           {!isPlus && provider.id !== 'mock' ? (
-            <Button title={t('subscription.subscribe')} icon="sparkles" size="lg" fullWidth loading={busy} onPress={() => void purchase(period)} />
+            <Button title={t('subscription.subscribe')} icon="sparkles" size="lg" fullWidth loading={busy} disabled={!price} onPress={() => void purchase(period)} />
           ) : null}
           {canManage ? (
             <Button title={t('subscription.manage')} variant="outline" fullWidth loading={busy} onPress={() => void openManage()} />

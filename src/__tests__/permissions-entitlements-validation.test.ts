@@ -97,6 +97,10 @@ describe('subscription entitlements', () => {
   it('computes yearly savings', () => {
     expect(yearlySavingsPercent()).toBe(35);
     expect(yearlyComparison()).toEqual({ twelveMonthsSen: 15480, savingSen: 5490, perMonthSen: 833 });
+    // Store builds pass the App Store / Google Play prices.
+    const store = { monthlySen: 1490, yearlySen: 9990 };
+    expect(yearlyComparison(store)).toEqual({ twelveMonthsSen: 17880, savingSen: 7890, perMonthSen: 833 });
+    expect(yearlySavingsPercent(store)).toBe(44);
   });
 });
 
