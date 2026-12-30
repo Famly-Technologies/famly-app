@@ -105,3 +105,9 @@ development billing key is found in `dist/`. Do not deploy if it fails.
 4. Confirm `select value from app_config where key = 'allow_mock_billing'` returns `false`.
 5. Schedule `send-reminders` (PUSH_NOTIFICATIONS.md).
 6. Work through [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md).
+
+## RevenueCat SDK version
+
+Keep `react-native-purchases` on version 11. Version 12 installs on iOS only through
+Swift Package Manager, while EAS builds this app with CocoaPods, so `pod install` fails.
+RevenueCat recommends version 11 for Expo apps that still use CocoaPods.
