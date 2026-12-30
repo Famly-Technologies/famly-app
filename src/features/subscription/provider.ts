@@ -214,11 +214,20 @@ export function getBillingProvider(): BillingProvider {
 
 /**
  * Page where the user manages or cancels the family's auto-renewing subscription:
- * the store's subscriptions page on iOS/Android, RevenueCat's customer portal on web.
+ * wherever the family subscribed (RevenueCat reports it), else this platform's store page.
  */
 export async function manageSubscriptionsUrl(familyId: string): Promise<string | null> {
-  if (Platform.OS === 'ios') return 'https://apps.apple.com/account/subscriptions';
-  if (Platform.OS === 'android') return 'https://play.google.com/store/account/subscriptions';
+  if (Platform.OS === 'ios' || Platform.OS === 'android') {
+    const storePage =
+      Platform.OS === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions';
+    if (!revenueCatApiKey()) return storePage;
+    try {
+      await identifyFamily(familyId);
+      return (await Purchases.getCustomerInfo()).managementURL ?? storePage;
+    } catch {
+      return storePage; // offline or RevenueCat unavailable
+    }
+  }
   if (!webBilling) return null;
   try {
     return await webBilling.managementUrl(familyId);

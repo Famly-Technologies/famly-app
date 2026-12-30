@@ -13,19 +13,90 @@ Hosted on the website (`../famly-website`):
 |---|---|
 | Privacy Policy | https://famlytechnologies.com/privacy |
 | Terms of Service / EULA | https://famlytechnologies.com/terms |
+| Support | https://famlytechnologies.com/support |
 | Account deletion (Google requires a web link) | https://famlytechnologies.com/privacy#padam-akaun |
-
-Before publishing, fill every yellow `[...]` placeholder on both pages:
-
-- registered company name and SSM number
-- contact email
-- Supabase region
-- launch date
 
 These are drafts written from how the app works. They are not legal advice, so
 have them reviewed before launch.
 
-The app itself must also link to both pages. See "In-app links" below.
+The app itself also links to both pages. See "In-app links" below.
+
+## App Store text
+
+Bundle ID `com.famlytechnologies.hubna`, SKU `hubna-ios`, category Finance (secondary: Lifestyle).
+The text describes the iOS app; remove the App Store wording before reusing it on Google Play.
+
+### English (U.K.)
+
+| Field | Text |
+|---|---|
+| Name | Hubna |
+| Subtitle | Your family, one space |
+| Promotional text | Track shared expenses, bills, shopping and family plans together, in one simple app for the whole family. |
+| Keywords | expenses,bills,shopping,list,calendar,household,split,savings,shared,planner,parents,home,organiser |
+
+Description:
+
+```text
+Hubna helps families run a home together. Everyone sees the same expenses, bills, shopping list and calendar, so nothing gets forgotten.
+
+WHAT YOU CAN DO
+• Split shared expenses and see who owes whom
+• Keep track of monthly bills and get reminders before they are due
+• Record family income and spending in the Family Wallet
+• Build one shopping list and tick items off together
+• Plan events on a shared family calendar
+• Use the app in English or Bahasa Melayu, with amounts in RM
+
+HUBNA PLUS (OPTIONAL)
+• Up to 15 family members
+• Savings Goals
+• Full history and 12-month trends
+• More lists, budgets and reminders
+
+One Plus subscription covers one whole family. It costs RM12.90 per month or RM99.90 per year, renews automatically and can be cancelled at any time in your App Store account settings, at least 24 hours before the current period ends.
+
+Hubna is a record-keeping app. It does not hold, transfer or store money, and it does not connect to your bank.
+
+Terms: https://famlytechnologies.com/terms
+Privacy: https://famlytechnologies.com/privacy
+```
+
+### Malay
+
+| Field | Text |
+|---|---|
+| Name | Hubna |
+| Subtitle | Satu ruang untuk keluarga |
+| Promotional text | Rekod perbelanjaan, bil, barang dapur dan rancangan keluarga bersama-sama, dalam satu app yang mudah. |
+| Keywords | belanja,bil,barang,dapur,senarai,kalendar,rumah,kongsi,tabung,simpanan,ibu,bapa,duit,rekod |
+
+Description:
+
+```text
+Hubna membantu keluarga mengurus rumah bersama-sama. Semua ahli nampak perbelanjaan, bil, senarai beli-belah dan kalendar yang sama, jadi tiada yang terlupa.
+
+APA YANG ANDA BOLEH BUAT
+• Bahagi perbelanjaan kongsi dan lihat siapa berhutang kepada siapa
+• Jejak bil bulanan dan terima peringatan sebelum tarikh akhir
+• Rekod pendapatan dan perbelanjaan dalam Dompet Keluarga
+• Bina satu senarai beli-belah dan tandakan bersama
+• Rancang acara dalam kalendar keluarga
+• Guna dalam Bahasa Melayu atau Inggeris, dengan jumlah dalam RM
+
+HUBNA PLUS (PILIHAN)
+• Sehingga 15 ahli keluarga
+• Tabung Matlamat
+• Sejarah penuh dan trend 12 bulan
+• Lebih banyak senarai, bajet dan peringatan
+
+Satu langganan Plus meliputi satu keluarga. Harganya RM12.90 sebulan atau RM99.90 setahun, diperbaharui secara automatik, dan boleh dibatalkan pada bila-bila masa dalam tetapan akaun App Store, sekurang-kurangnya 24 jam sebelum tempoh semasa tamat.
+
+Hubna ialah app untuk merekod. Ia tidak memegang, memindah atau menyimpan wang, dan tidak menyambung ke akaun bank anda.
+
+Terma: https://famlytechnologies.com/terms
+Privasi: https://famlytechnologies.com/privacy
+```
 
 ## Google Play: Data safety
 
@@ -105,9 +176,8 @@ Capture these from the real app on a device or emulator, using the demo family:
 Marketing frames (a caption above the phone) can be produced with the Remotion
 project in `../famly-video`, which already renders 1080 × 1920 frames.
 
-## In-app links (required before submission)
+## In-app links (done)
 
-- **Sign-up:** the "Saya bersetuju dengan Terma…" text must open `/terms` and `/privacy`.
-- **Plus paywall** (`settings/subscription.tsx`): show links to the Terms (EULA)
-  and the Privacy Policy, as Apple guideline 3.1.2 requires.
-- **Settings:** add a "Privasi & Terma" row.
+- **Sign-up** and the **Plus screen** link to the Terms and the Privacy Policy
+  (Apple guideline 3.1.2).
+- **Settings** has Terms and Privacy rows.

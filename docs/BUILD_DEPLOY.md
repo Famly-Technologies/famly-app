@@ -12,9 +12,9 @@ npx eas-cli@latest build:configure # creates eas.json with development/preview/p
 ```
 
 Review `app.json` before the first store build:
-- `ios.bundleIdentifier` / `android.package` are set to `com.famlytechnologies.hubna`. Change them to identifiers you own.
+- `ios.bundleIdentifier` / `android.package` are set to `com.famlytechnologies.hubna`.
 - Replace the placeholder icons and splash images in `assets/images/` with Hubna brand assets.
-- `scheme: "famly"` must match the Supabase redirect URLs.
+- `scheme: "hubna"` must match the Supabase redirect URLs.
 
 ## Environment variables in builds
 

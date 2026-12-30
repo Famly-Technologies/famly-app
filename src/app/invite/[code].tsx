@@ -6,7 +6,7 @@ import { LoadingState } from '@/components/ui';
 import { PENDING_INVITE_KEY } from '@/features/family/pendingInvite';
 
 /**
- * famly://invite/<CODE> — stores the code so it survives sign-up/sign-in, then
+ * hubna://invite/<CODE> — stores the code so it survives sign-up/sign-in, then
  * continues to the normal entry flow; the join screen pre-fills it.
  */
 export default function InviteLink() {

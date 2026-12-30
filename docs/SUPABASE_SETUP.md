@@ -45,11 +45,11 @@ Or paste each file from `supabase/migrations/` into the SQL editor **in order**:
 *Authentication → URL Configuration → Redirect URLs*: add the deep links the
 app sends (it uses `Linking.createURL('auth-callback')`):
 
-- `famly://auth-callback` (dev and production builds)
-- `famly://auth-callback?next=reset-password`
+- `https://app.famlytechnologies.com/**` (web app and iOS/Android store builds)
+- `hubna://auth-callback` (development builds)
 - For Expo Go during development: `exp://**` (or the exact `exp://<lan-ip>:8081/--/auth-callback` printed by Expo)
 
-Set the **Site URL** to your website if you have one, or to `famly://auth-callback`.
+Set the **Site URL** to your website if you have one, or to `hubna://auth-callback`.
 
 Recommended: set a minimum password length of 8 to match the app. Enable
 leaked-password protection and CAPTCHA if available on your plan. For

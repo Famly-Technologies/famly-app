@@ -54,7 +54,7 @@ Singkatan: **A** = akaun Owner, **B** = akaun Member, **Hasil** = hasil dijangka
 | SETUP-06 | B: Join a family dengan kod salah `AAAA-AAAA-AA` | Ralat kod tidak sah/tamat/telah digunakan | |
 | SETUP-07 | B: masukkan kod sah (dari INV-01) → Find family | Pratonton "Join Keluarga Test?" dengan bilangan ahli & tarikh luput | |
 | SETUP-08 | B: Join family | Masuk ke Home keluarga yang sama | |
-| SETUP-09 | Buka link jemputan `famly://invite/KOD` / `exp://…/--/invite/KOD` semasa belum log masuk, kemudian daftar | Kod jemputan diisi automatik di Join family | |
+| SETUP-09 | Buka link jemputan `hubna://invite/KOD` / `exp://…/--/invite/KOD` semasa belum log masuk, kemudian daftar | Kod jemputan diisi automatik di Join family | |
 
 ## 3. Home (HOME)
 

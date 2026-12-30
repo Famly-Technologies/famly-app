@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["KM53ZWGD27.com.famlytechnologies.hubna"],
+        "components": [
+          { "/": "/auth-callback", "comment": "Sign-up confirmation and password reset emails" },
+          { "/": "/invite/*", "comment": "Family invitations" }
+        ]
+      }
+    ]
+  }
+}

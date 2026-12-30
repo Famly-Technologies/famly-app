@@ -1,5 +1,7 @@
 import * as Linking from 'expo-linking';
+import { Platform } from 'react-native';
 
+import { env } from '@/lib/env';
 import { toAppError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import type { Language } from '@/types/database';
@@ -8,8 +10,15 @@ import type { Language } from '@/types/database';
  * Where links in auth emails land. It must carry NO query string: the email
  * templates append `?token_hash=...&type=...` to `{{ .RedirectTo }}`, and the
  * `type` (email / recovery) tells /auth-callback what to do next.
+ *
+ * Store builds send the https address, because Gmail and other mail apps drop
+ * links with a custom scheme such as hubna://. iOS opens it in the app once the
+ * domain is associated; otherwise the web app completes the step.
  */
 export function authCallbackUrl(): string {
+  if (Platform.OS !== 'web' && !__DEV__ && env.inviteBaseUrl) {
+    return `${env.inviteBaseUrl.replace(/\/$/, '')}/auth-callback`;
+  }
   return Linking.createURL('auth-callback');
 }
 

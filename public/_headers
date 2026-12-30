@@ -11,5 +11,9 @@
 /_expo/static/*
   Cache-Control: public, max-age=31536000, immutable
 
+# iOS universal links: Apple expects JSON, and the file has no extension.
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+
 /sw.js
   Cache-Control: no-cache
