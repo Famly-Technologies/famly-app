@@ -1,11 +1,11 @@
-/* Famly service worker.
+/* Hubna service worker.
  *
  * Purpose: make the web app installable and let it open without a connection.
  * This worker only ever caches this origin's app shell and build files. Requests to other
  * origins (Supabase, RevenueCat, Stripe) are never intercepted, so family and
  * financial data is never written to this cache.
  */
-const SHELL_CACHE = 'famly-shell-v1';
+const SHELL_CACHE = 'famly-shell-v2';
 const STATIC_CACHE = 'famly-static-v1';
 // Written by the app itself (src/services/photos.web.ts); listed so it is not deleted here.
 const PHOTO_CACHE = 'famly-photos-v1';

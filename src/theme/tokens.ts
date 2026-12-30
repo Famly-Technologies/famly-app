@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-/** Famly design tokens: deep indigo brand, soft lavender support, warm neutrals. */
+/** Hubna design tokens: deep indigo brand, soft lavender support, warm neutrals. */
 
 export const palette = {
   indigo900: '#1F2170',

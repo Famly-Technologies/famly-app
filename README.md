@@ -1,10 +1,10 @@
-# Famly — *Your Family, One Space.*
+# Hubna — *Your Family, One Space.*
 
-Famly is a mobile app for Malaysian families: split expenses, a family wallet
+Hubna is a mobile app for Malaysian families: split expenses, a family wallet
 **ledger**, monthly bills, shared shopping lists, a family calendar and
-savings goals (Famly Plus), in English and Bahasa Melayu, with amounts in MYR (RM).
+savings goals (Hubna Plus), in English and Bahasa Melayu, with amounts in MYR (RM).
 
-> Famly records money; it never holds, transfers or safeguards money. The
+> Hubna records money; it never holds, transfers or safeguards money. The
 > Family Wallet is a shared ledger only.
 
 **Status: MVP, not production-ready.** The core app, database, security model
@@ -80,7 +80,7 @@ docs/                      setup, architecture and operations guides
 - [Database schema & RLS](docs/DATABASE.md)
 - [Local development](docs/LOCAL_DEVELOPMENT.md)
 - [Build & deployment (EAS)](docs/BUILD_DEPLOY.md)
-- [Subscriptions (Famly Plus)](docs/SUBSCRIPTIONS.md)
+- [Subscriptions (Hubna Plus)](docs/SUBSCRIPTIONS.md)
 - [Push notifications](docs/PUSH_NOTIFICATIONS.md)
 - [Security & privacy checklist](docs/SECURITY_PRIVACY.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md)

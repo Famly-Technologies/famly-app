@@ -1,6 +1,6 @@
 # Notifications
 
-Famly uses two channels, each owning different reminders so users never get
+Hubna uses two channels, each owning different reminders so users never get
 the same reminder twice.
 
 | Reminder | Channel | Where |

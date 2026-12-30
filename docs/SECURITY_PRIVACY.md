@@ -35,8 +35,8 @@ Status key: ✅ implemented in this repo · ⚠️ needs configuration or review
 - ⚠️ PDPA (Malaysia Personal Data Protection Act 2010) review: purpose notice, retention, data access/correction requests.
 
 ## Money wording
-- ✅ The wallet is described as a ledger ("Famly does not hold, transfer or store money") on the wallet screen and in Settings → Privacy.
-- ✅ "Settle up" only *records* that a payment happened outside Famly.
+- ✅ The wallet is described as a ledger ("Hubna does not hold, transfer or store money") on the wallet screen and in Settings → Privacy.
+- ✅ "Settle up" only *records* that a payment happened outside Hubna.
 
 ## Abuse & limits
 - ✅ Invitation codes: 10 chars from a 32-symbol alphabet, expiry, max uses, revocation, admin-only creation.

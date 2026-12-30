@@ -49,7 +49,7 @@ path mangling in `docker exec`.
 3. User B joins with the code. Realtime updates appear on both devices.
 4. Add an expense split equally, record a partial payment, then settle up from Balances.
 5. Add a monthly bill due on the 31st and mark it paid. The next due date clamps to the month end.
-6. For Famly Plus testing, enable mock billing on a **development** project only (see SUPABASE_SETUP §7).
+6. For Hubna Plus testing, enable mock billing on a **development** project only (see SUPABASE_SETUP §7).
 
 ## Notifications in development
 

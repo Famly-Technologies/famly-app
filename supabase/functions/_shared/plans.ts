@@ -7,7 +7,7 @@ export const PRODUCTS: Record<string, 'MONTHLY' | 'YEARLY'> = {
 
 /**
  * Google Play reports subscriptions as "<subscription_id>:<base_plan_id>".
- * Strip the base plan so both stores map to the same Famly product.
+ * Strip the base plan so both stores map to the same Hubna product.
  */
 export function billingPeriodOf(productId: string | null | undefined): 'MONTHLY' | 'YEARLY' | undefined {
   if (!productId) return undefined;

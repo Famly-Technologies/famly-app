@@ -1,6 +1,6 @@
 # Build & deployment (EAS)
 
-Famly uses Continuous Native Generation: `ios/` and `android/` are generated
+Hubna uses Continuous Native Generation: `ios/` and `android/` are generated
 from `app.json`. Do not create or edit them by hand.
 
 ## One-time setup
@@ -12,8 +12,8 @@ npx eas-cli@latest build:configure # creates eas.json with development/preview/p
 ```
 
 Review `app.json` before the first store build:
-- `ios.bundleIdentifier` / `android.package` are set to `com.famly.app`. Change them to identifiers you own.
-- Replace the placeholder icons and splash images in `assets/images/` with Famly brand assets.
+- `ios.bundleIdentifier` / `android.package` are set to `com.famlytechnologies.hubna`. Change them to identifiers you own.
+- Replace the placeholder icons and splash images in `assets/images/` with Hubna brand assets.
 - `scheme: "famly"` must match the Supabase redirect URLs.
 
 ## Environment variables in builds

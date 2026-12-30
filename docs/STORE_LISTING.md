@@ -74,9 +74,9 @@ Every type below is **linked to the user**, with purpose **App Functionality** o
 - **Age rating:**
   - Apple: answer "None" for all content questions, which gives 4+.
   - Google (IARC): no violence or gambling. Users can share content, but only within their own family.
-- **Financial features (Google declaration):** Famly does not provide banking,
+- **Financial features (Google declaration):** Hubna does not provide banking,
   loans, payments, crypto or investment services. Use the description wording
-  "Famly hanya merekod; ia tidak memegang atau memindah wang".
+  "Hubna hanya merekod; ia tidak memegang atau memindah wang".
 - **Sign-in for review:** both stores need a demo account. Create a dedicated
   reviewer account with sample family data. Put its credentials only in the
   store review notes, never in this repo.
@@ -94,7 +94,7 @@ Capture these from the real app on a device or emulator, using the demo family:
 5. Beli-belah with items in the cart
 6. Kalendar month view
 7. Tabung Matlamat
-8. Famly Plus screen
+8. Hubna Plus screen
 
 | Store | Required size | Count |
 |---|---|---|

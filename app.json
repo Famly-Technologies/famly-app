@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Famly",
+    "name": "Hubna",
     "slug": "famly",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/icon.png",
-      "bundleIdentifier": "com.famly.app",
+      "bundleIdentifier": "com.famlytechnologies.hubna",
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -22,7 +22,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.famly.app"
+      "package": "com.famlytechnologies.hubna"
     },
     "web": {
       "output": "single",
@@ -55,7 +55,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Famly uses your photos so you can set a profile or family picture.",
+          "photosPermission": "Hubna uses your photos so you can set a profile or family picture.",
           "cameraPermission": false,
           "microphonePermission": false
         }

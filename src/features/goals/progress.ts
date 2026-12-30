@@ -3,7 +3,7 @@ import { addMonths, compareDates, monthKey, parseDate, startOfMonth, type DateSt
 
 /**
  * Savings goals ("Tabung Matlamat") are a ledger of money the family says it
- * has set aside. Famly never holds or moves money. All math is integer sen.
+ * has set aside. Hubna never holds or moves money. All math is integer sen.
  */
 
 export interface GoalEntryLike {

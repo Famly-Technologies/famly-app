@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase';
 import type { SavingsGoalEntryRow, SavingsGoalRow } from '@/types/database';
 
 /**
- * Savings goals ("Tabung Matlamat"). A Famly Plus module; the database rejects
+ * Savings goals ("Tabung Matlamat"). A Hubna Plus module; the database rejects
  * writes for families without an active Plus plan (PLUS_REQUIRED), so nothing
  * here relies on client-side plan state.
  */

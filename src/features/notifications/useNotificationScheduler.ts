@@ -78,7 +78,7 @@ function copyFor(r: PlannedReminder, i18n: I18nValue): { title: string; body: st
 async function reschedule(planned: PlannedReminder[], i18n: I18nValue, familyNames: ReadonlyMap<string, string>) {
   const existing = await Notifications.getAllScheduledNotificationsAsync();
   const wanted = new Set(planned.map((p) => p.id));
-  // Cancel stale Famly reminders (e.g. bill paid, event deleted).
+  // Cancel stale Hubna reminders (e.g. bill paid, event deleted).
   await Promise.all(
     existing
       .filter((n) => n.identifier.startsWith(ID_PREFIX) && !wanted.has(n.identifier))

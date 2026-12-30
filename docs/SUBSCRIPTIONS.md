@@ -1,4 +1,4 @@
-# Subscriptions: Famly Plus
+# Subscriptions: Hubna Plus
 
 | Plan | Price | Scope |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ Limits live in `public.family_entitlements()` (SQL) and are mirrored in
    `npx eas-cli@latest build --profile development --platform android`
    (or `development-simulator` for the iOS simulator). Install it, then run
    `npx expo start`; the dev client loads JS (and the `.env` values) from Metro.
-7. In the app: **Settings → Famly Plus → Subscribe**. The Test Store shows a
+7. In the app: **Settings → Hubna Plus → Subscribe**. The Test Store shows a
    dialog to simulate success, failure or cancel. Test subscriptions renew fast
    (monthly every 5 minutes, at most 5 renewals). To buy again with the same
    family, delete the customer in RevenueCat.
@@ -83,7 +83,7 @@ The dev-only `mock` provider is only used when no RevenueCat key is set.
 ### Before a real store release
 
 1. **Stores**
-   - App Store Connect: create an auto-renewable subscription group "Famly Plus"
+   - App Store Connect: create an auto-renewable subscription group "Hubna Plus"
      with products `famly_plus_monthly` and `famly_plus_yearly` (Malaysia pricing
      RM12.90 / RM99.90). Complete the Paid Apps agreement, tax and banking.
    - Google Play Console: create subscriptions with the same ids and base plans
@@ -174,7 +174,7 @@ Behaviour:
 - Provide a way to manage/cancel. The app links to the App Store / Play
   subscription management pages.
 - Family sharing: the subscription is bought by one admin and applies to the
-  family group inside Famly. It is **not** Apple Family Sharing. Make this clear
+  family group inside Hubna. It is **not** Apple Family Sharing. Make this clear
   in the store description.
 - Malaysia applies Sales and Service Tax (SST) on digital services. Store prices
   are tax-inclusive per store settings.

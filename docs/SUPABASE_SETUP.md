@@ -1,6 +1,6 @@
 # Supabase setup
 
-Famly needs one Supabase project. Nothing here requires the service-role key on
+Hubna needs one Supabase project. Nothing here requires the service-role key on
 a device: the app uses the **anon key** only, and every rule is enforced by
 Postgres (RLS + `SECURITY DEFINER` functions).
 

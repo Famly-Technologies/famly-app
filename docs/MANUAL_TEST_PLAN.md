@@ -1,4 +1,4 @@
-# Pelan Test Manual — Famly MVP
+# Pelan Test Manual — Hubna MVP
 
 Dokumen ini untuk menguji app secara manual di Expo Go (atau development build).
 Tandakan lajur **Keputusan** dengan ✅ (lulus) / ❌ (gagal) dan catat nota jika gagal
@@ -103,7 +103,7 @@ Singkatan: **A** = akaun Owner, **B** = akaun Member, **Hasil** = hasil dijangka
 
 | ID | Langkah | Hasil dijangka | Keputusan |
 |---|---|---|---|
-| WAL-01 | Home → kad Wallet / Settings → Family Wallet | Skrin Wallet dengan nota "Famly does not hold, transfer or store money" | |
+| WAL-01 | Home → kad Wallet / Settings → Family Wallet | Skrin Wallet dengan nota "Hubna does not hold, transfer or store money" | |
 | WAL-02 | Add entry Income RM3,000 Salary | Baki & Income bertambah | |
 | WAL-03 | Add entry Expense RM150 Groceries | Baki berkurang; muncul dalam senarai bulan ini | |
 | WAL-04 | Tapis Income / Expense / bulan / All | Senarai betul | |
@@ -174,9 +174,9 @@ Singkatan: **A** = akaun Owner, **B** = akaun Member, **Hasil** = hasil dijangka
 | SHOP-05 | Tanda item dibeli | Pindah ke "In the cart", dicoret, "Bought by …" | |
 | SHOP-06 | Remove purchased | Pengesahan → item dibeli dibuang | |
 | SHOP-07 | Edit item → Delete | Item dibuang | |
-| SHOP-08 | Free: cipta senarai **kedua** semasa satu aktif | Butang New list tidak aktif + mesej Famly Plus | |
+| SHOP-08 | Free: cipta senarai **kedua** semasa satu aktif | Butang New list tidak aktif + mesej Hubna Plus | |
 | SHOP-09 | Archive senarai → cipta senarai baru | Dibenarkan; senarai lama di "Archived lists" | |
-| SHOP-10 | Restore senarai arkib semasa ada senarai aktif (Free) | Tiada butang Restore, lencana Famly Plus | |
+| SHOP-10 | Restore senarai arkib semasa ada senarai aktif (Free) | Tiada butang Restore, lencana Hubna Plus | |
 | SHOP-11 | Home → Quick action "Item" | Helaian Add item terbuka di Shopping | |
 
 ## 9. Kalendar (CAL)
@@ -212,7 +212,7 @@ Singkatan: **A** = akaun Owner, **B** = akaun Member, **Hasil** = hasil dijangka
 | FAM-08 | A: Cancel request (ulang FAM-06) | Permintaan dibatalkan | |
 | FAM-09 | Owner: remove ahli | Pengesahan → ahli dibuang; rekod lama kekal | |
 | FAM-10 | Member B: tiada pilihan urus ahli | Tekan ahli lain tiada tindakan | |
-| FAM-11 | Ahli ke-6 cuba join (Free) | Ralat had ahli + cadangan Famly Plus | |
+| FAM-11 | Ahli ke-6 cuba join (Free) | Ralat had ahli + cadangan Hubna Plus | |
 | FAM-12 | Owner: Delete family → taip nama salah | Butang tidak aktif | |
 | FAM-13 | Taip nama tepat → Delete | Keluarga dipadam; kembali ke Family setup | |
 

@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
     ]);
     const copy = profile?.preferred_language === 'ms' ? COPY.ms : COPY.en;
     for (const t of tokens ?? []) {
-      messages.push({ to: t.token, title: copy.title, body: copy.body(family?.name ?? 'Famly', formatSen(sen)), data: { url: '/expenses/balances', familyId }, sound: 'default' });
+      messages.push({ to: t.token, title: copy.title, body: copy.body(family?.name ?? 'Hubna', formatSen(sen)), data: { url: '/expenses/balances', familyId }, sound: 'default' });
     }
   }
 

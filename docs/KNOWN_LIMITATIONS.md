@@ -1,6 +1,6 @@
 # Known limitations
 
-Famly is an MVP. It is **not production-ready** until the items marked
+Hubna is an MVP. It is **not production-ready** until the items marked
 "before launch" are addressed.
 
 ## Before launch

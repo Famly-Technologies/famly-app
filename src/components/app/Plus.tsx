@@ -10,7 +10,7 @@ import { useAppTheme } from '@/providers/ThemeProvider';
 import { radius, spacing } from '@/theme/tokens';
 
 /**
- * Discoverability for Famly Plus. These components only advertise and link to
+ * Discoverability for Hubna Plus. These components only advertise and link to
  * the subscription screen; they never grant anything. Limits stay enforced by
  * the database regardless of what is shown here.
  */

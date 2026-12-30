@@ -1,8 +1,8 @@
 <!--
-  Famly · Supabase "Confirm signup" email template.
+  Hubna · Supabase "Confirm signup" email template.
 
   Where: Supabase → Authentication → Emails → Templates → Confirm signup
-  Subject: Sahkan emel anda · Confirm your email – Famly
+  Subject: Sahkan emel anda · Confirm your email – Hubna
   Body: paste everything below this comment.
 
   Language: the app stores the user's language in user metadata at sign-up
@@ -31,7 +31,7 @@
             <!-- Wordmark -->
             <tr>
               <td style="padding:0 8px 20px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;color:#3B3FB6;letter-spacing:-0.3px;">
-                Famly
+                Hubna
               </td>
             </tr>
 
@@ -41,14 +41,14 @@
                 {{ if $ms }}
                 <h1 style="margin:0 0 12px 0;font-size:22px;line-height:28px;font-weight:700;color:#15162E;">Sahkan emel anda</h1>
                 <p style="margin:0 0 24px 0;font-size:15px;line-height:23px;color:#4A4B66;">
-                  Terima kasih kerana mendaftar Famly. Tekan butang di bawah untuk mengesahkan
+                  Terima kasih kerana mendaftar Hubna. Tekan butang di bawah untuk mengesahkan
                   <strong style="color:#15162E;">{{ .Email }}</strong> dan mula mengurus perbelanjaan, bil dan
                   rancangan keluarga anda.
                 </p>
                 {{ else }}
                 <h1 style="margin:0 0 12px 0;font-size:22px;line-height:28px;font-weight:700;color:#15162E;">Confirm your email</h1>
                 <p style="margin:0 0 24px 0;font-size:15px;line-height:23px;color:#4A4B66;">
-                  Thanks for signing up for Famly. Tap the button below to confirm
+                  Thanks for signing up for Hubna. Tap the button below to confirm
                   <strong style="color:#15162E;">{{ .Email }}</strong> and start managing your family's
                   expenses, bills and plans.
                 </p>
@@ -84,12 +84,12 @@
                 {{ if $ms }}
                 <p style="margin:0;font-size:13px;line-height:19px;color:#6B6C86;">
                   Pautan ini sah untuk masa yang terhad dan hanya boleh digunakan sekali. Jika anda tidak
-                  mendaftar Famly, abaikan emel ini. Tiada akaun akan diaktifkan.
+                  mendaftar Hubna, abaikan emel ini. Tiada akaun akan diaktifkan.
                 </p>
                 {{ else }}
                 <p style="margin:0;font-size:13px;line-height:19px;color:#6B6C86;">
                   This link works for a limited time and can only be used once. If you didn't sign up for
-                  Famly, you can ignore this email. No account will be activated.
+                  Hubna, you can ignore this email. No account will be activated.
                 </p>
                 {{ end }}
               </td>
@@ -98,7 +98,7 @@
             <!-- Footer -->
             <tr>
               <td align="center" style="padding:20px 8px 0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#8A8BA3;">
-                {{ if $ms }}Emel ini dihantar oleh Famly kerana alamat ini digunakan untuk mendaftar akaun.{{ else }}You received this email because this address was used to create a Famly account.{{ end }}<br />
+                {{ if $ms }}Emel ini dihantar oleh Hubna kerana alamat ini digunakan untuk mendaftar akaun.{{ else }}You received this email because this address was used to create a Hubna account.{{ end }}<br />
                 <a href="https://famlytechnologies.com/privacy.html" target="_blank" style="color:#8A8BA3;text-decoration:underline;">{{ if $ms }}Dasar Privasi{{ else }}Privacy Policy{{ end }}</a>
                 &nbsp;·&nbsp;
                 <a href="mailto:admin@famlytechnologies.com" style="color:#8A8BA3;text-decoration:underline;">admin@famlytechnologies.com</a>
