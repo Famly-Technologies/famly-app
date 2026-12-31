@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider, type Theme } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 
 import { darkColors, lightColors, type ColorScheme } from '@/theme/tokens';
 
@@ -33,6 +33,12 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
       mounted = false;
     };
   }, []);
+
+  // Tell iOS/Android about the choice too. Otherwise the clock and battery, keyboard, alerts
+  // and date pickers keep following the phone's theme, e.g. a white clock on a light screen.
+  useEffect(() => {
+    if (Platform.OS !== 'web') Appearance.setColorScheme(preference === 'system' ? 'auto' : preference);
+  }, [preference]);
 
   const setPreference = useCallback((p: ThemePreference) => {
     setPreferenceState(p);

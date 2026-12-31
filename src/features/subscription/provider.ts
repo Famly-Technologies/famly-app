@@ -214,8 +214,10 @@ export interface StorePrices {
   /** Prices exactly as the store shows them, e.g. "RM 12.90". */
   monthly: string;
   yearly: string;
-  /** Amounts for the yearly comparison; null when the store charges in another currency. */
-  sen: PlanPricesSen | null;
+  /** The currency of the customer's store account, e.g. "MYR" or "USD". */
+  currency: string;
+  /** Amounts in hundredths of that currency, for the yearly comparison. */
+  sen: PlanPricesSen;
 }
 
 /** True when the App Store / Google Play sets the price, so the app must show the store's own amount. */
@@ -228,11 +230,11 @@ export async function getStorePrices(familyId: string): Promise<StorePrices> {
   await identifyFamily(familyId);
   const monthly = (await findPackage('MONTHLY')).product;
   const yearly = (await findPackage('YEARLY')).product;
-  const inRinggit = monthly.currencyCode === 'MYR' && yearly.currencyCode === 'MYR';
   return {
     monthly: monthly.priceString,
     yearly: yearly.priceString,
-    sen: inRinggit ? { monthlySen: Math.round(monthly.price * 100), yearlySen: Math.round(yearly.price * 100) } : null,
+    currency: monthly.currencyCode,
+    sen: { monthlySen: Math.round(monthly.price * 100), yearlySen: Math.round(yearly.price * 100) },
   };
 }
 

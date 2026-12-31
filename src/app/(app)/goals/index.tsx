@@ -39,7 +39,7 @@ function GoalsContent() {
 
   return (
     <View style={styles.flex}>
-      <Screen refreshing={goals.isRefetching} onRefresh={() => void Promise.all([goals.refetch(), entries.refetch()])}>
+      <Screen onRefresh={() => Promise.all([goals.refetch(), entries.refetch()])}>
         {!canWrite ? (
           <View style={styles.hint}>
             <PlusHint text={t('goals.readOnly')} />

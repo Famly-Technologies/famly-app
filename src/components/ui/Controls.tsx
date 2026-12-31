@@ -125,6 +125,8 @@ export function SwitchRow({
   icon?: IconName;
 }) {
   const { colors } = useAppTheme();
+  // Strong enough to see an "off" switch on a white card.
+  const offTrack = `${colors.textSubtle}66`;
   return (
     <View style={styles.switchRow}>
       {icon ? <Ionicons name={icon} size={20} color={colors.primary} /> : null}
@@ -141,7 +143,9 @@ export function SwitchRow({
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={{ true: colors.primary, false: colors.border }}
+        trackColor={{ true: colors.primary, false: offTrack }}
+        ios_backgroundColor={offTrack}
+        style={styles.switch}
         thumbColor="#FFFFFF"
       />
     </View>
@@ -190,6 +194,8 @@ const styles = StyleSheet.create({
   chipScroll: { flexGrow: 0 },
   wrap: { flexWrap: 'wrap' },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: MIN_TOUCH + 8, paddingVertical: spacing.xs },
+  // React Native aligns Switch to the top of its row by default.
+  switch: { alignSelf: 'center' },
   switchText: { flex: 1, gap: 2 },
   track: { borderRadius: radius.pill, overflow: 'hidden', width: '100%' },
 });

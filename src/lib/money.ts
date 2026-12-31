@@ -72,6 +72,19 @@ export function formatSen(
   return body;
 }
 
+/**
+ * An amount in the currency of the customer's App Store / Google Play account.
+ * Family money is always ringgit; only store prices can be in another currency.
+ */
+export function formatStoreAmount(hundredths: number, currency: string): string {
+  if (currency === DEFAULT_CURRENCY) return formatSen(hundredths);
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(hundredths / 100);
+  } catch {
+    return `${currency} ${(hundredths / 100).toFixed(2)}`;
+  }
+}
+
 /** Compact format for charts: RM1.2k, RM3.4M. */
 export function formatSenCompact(sen: Sen, currency: string = DEFAULT_CURRENCY): string {
   const abs = Math.abs(sen);

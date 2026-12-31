@@ -1,4 +1,4 @@
-import { formatCentsInput, formatSen, formatSenCompact, multiplySen, parseMoneyToSen, senToInput, sumSen } from '@/lib/money';
+import { formatCentsInput, formatSen, formatSenCompact, multiplySen, parseMoneyToSen, senToInput, sumSen, formatStoreAmount } from '@/lib/money';
 
 describe('parseMoneyToSen', () => {
   it.each([
@@ -81,5 +81,13 @@ describe('formatCentsInput', () => {
   });
   it('always produces a value parseMoneyToSen accepts', () => {
     expect(parseMoneyToSen(formatCentsInput('1250'))).toBe(1250);
+  });
+});
+
+describe('formatStoreAmount', () => {
+  it('writes ringgit like the rest of the app and other currencies with their own symbol', () => {
+    expect(formatStoreAmount(15480, 'MYR')).toBe('RM154.80');
+    expect(formatStoreAmount(3588, 'USD')).toBe('$35.88');
+    expect(formatStoreAmount(120000, 'JPY')).toBe('¥1,200');
   });
 });

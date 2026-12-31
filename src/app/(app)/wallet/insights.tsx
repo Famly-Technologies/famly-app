@@ -48,7 +48,7 @@ function InsightsContent() {
   }));
 
   return (
-    <Screen refreshing={monthly.isRefetching} onRefresh={() => void Promise.all([monthly.refetch(), breakdown.refetch()])}>
+    <Screen onRefresh={() => Promise.all([monthly.refetch(), breakdown.refetch()])}>
       <SectionHeader title={t('wallet.monthlyTrend')} />
       <Card>
         <Text variant="caption" tone="muted">

@@ -64,7 +64,7 @@ export default function ShoppingListsScreen() {
 
   return (
     <View style={styles.flex}>
-      <Screen refreshing={lists.isRefetching} onRefresh={() => void lists.refetch()}>
+      <Screen onRefresh={() => lists.refetch()}>
         <Button
           title={t('shopping.newList')}
           icon="add"

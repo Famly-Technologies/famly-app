@@ -72,7 +72,7 @@ export default function EventDetailScreen() {
             : undefined,
         }}
       />
-      <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
+      <Screen onRefresh={() => q.refetch()}>
         <Card>
           <View style={[styles.colorBar, { backgroundColor: e.color ?? colors.primary }]} />
           <Text variant="title">{e.title}</Text>

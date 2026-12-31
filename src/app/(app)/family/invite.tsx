@@ -71,7 +71,7 @@ export default function InviteScreen() {
   const list = invites.data ?? [];
 
   return (
-    <Screen refreshing={invites.isRefetching} onRefresh={() => void invites.refetch()}>
+    <Screen onRefresh={() => invites.refetch()}>
       <Card tone="soft">
         <Text variant="heading">{t('family.inviteTitle')}</Text>
         <Text tone="muted" style={styles.mt}>

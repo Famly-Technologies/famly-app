@@ -8,7 +8,7 @@ import { subscriptionDisplayState, WEB_PRICES, yearlyComparison, yearlySavingsPe
 import { getBillingProvider, getStorePrices, manageSubscriptionsUrl, type PurchaseOutcome, usesStorePrices } from '@/features/subscription/provider';
 import { useAction } from '@/hooks/useAction';
 import { klDateOf } from '@/lib/dates';
-import { formatSen } from '@/lib/money';
+import { formatStoreAmount } from '@/lib/money';
 import { useCurrentFamily } from '@/providers/FamilyProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { spacing } from '@/theme/tokens';
@@ -42,11 +42,10 @@ export default function SubscriptionScreen() {
   const sen = fromStore ? (store.data?.sen ?? null) : WEB_PRICES;
   const compare = sen ? yearlyComparison(sen) : null;
   const yearlySaves = !!compare && compare.savingSen > 0;
-  const priceFor = (p: BillingPeriod): string | null => {
-    if (sen) return formatSen(p === 'MONTHLY' ? sen.monthlySen : sen.yearlySen);
-    return (p === 'MONTHLY' ? store.data?.monthly : store.data?.yearly) ?? null;
-  };
-  const price = priceFor(period);
+  const money = (amount: number) => formatStoreAmount(amount, store.data?.currency ?? 'MYR');
+  const storePrice = period === 'MONTHLY' ? store.data?.monthly : store.data?.yearly;
+  // Ringgit is written the same way as everywhere else in the app; other currencies exactly as the store writes them.
+  const price = !sen ? null : store.data && store.data.currency !== 'MYR' ? storePrice : money(period === 'MONTHLY' ? sen.monthlySen : sen.yearlySen);
 
   // Entitlements are always re-read from the server after any billing action.
   const afterBilling = async (outcome: PurchaseOutcome) => {
@@ -127,7 +126,7 @@ export default function SubscriptionScreen() {
             {period === 'YEARLY' && compare && yearlySaves ? (
               // Decorative for screen readers: the sentence below explains the same amount.
               <Text tone="muted" style={styles.oldPrice} aria-hidden>
-                {formatSen(compare.twelveMonthsSen)}
+                {money(compare.twelveMonthsSen)}
               </Text>
             ) : null}
             <Text variant="heading">
@@ -138,15 +137,15 @@ export default function SubscriptionScreen() {
             <Text variant="caption" tone="muted" align="center" style={styles.priceDetail}>
               {period === 'MONTHLY'
                 ? t('subscription.monthlyDetail', {
-                    full: formatSen(compare.twelveMonthsSen),
-                    yearly: formatSen(sen.yearlySen),
-                    saving: formatSen(compare.savingSen),
+                    full: money(compare.twelveMonthsSen),
+                    yearly: money(sen.yearlySen),
+                    saving: money(compare.savingSen),
                   })
                 : t('subscription.yearlyDetail', {
-                    monthly: formatSen(sen.monthlySen),
-                    full: formatSen(compare.twelveMonthsSen),
-                    saving: formatSen(compare.savingSen),
-                    perMonth: formatSen(compare.perMonthSen),
+                    monthly: money(sen.monthlySen),
+                    full: money(compare.twelveMonthsSen),
+                    saving: money(compare.savingSen),
+                    perMonth: money(compare.perMonthSen),
                   })}
             </Text>
           ) : null}
@@ -232,7 +231,8 @@ export default function SubscriptionScreen() {
 
       {billingOff ? null : (
         <Text variant="caption" tone="subtle" style={styles.mt}>
-          {t(Platform.OS === 'web' ? 'subscription.billingNoteWeb' : 'subscription.billingNote')}
+          {/* Name only this device's store: App Review rejects iOS apps that mention other platforms. */}
+          {Platform.OS === 'web' ? t('subscription.billingNoteWeb') : t('subscription.billingNote', { store: Platform.OS === 'ios' ? 'App Store' : 'Google Play' })}
         </Text>
       )}
       {/* App Store guideline 3.1.2: the subscription screen must link to the terms and privacy policy. */}

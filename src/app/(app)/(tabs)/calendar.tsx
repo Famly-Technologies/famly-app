@@ -54,7 +54,7 @@ export default function CalendarTab() {
 
   return (
     <View style={styles.flex}>
-      <Screen safeTop refreshing={events.isRefetching} onRefresh={() => void events.refetch()}>
+      <Screen safeTop onRefresh={() => events.refetch()}>
         <TabHeader
           title={t('calendar.title')}
           right={

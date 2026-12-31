@@ -47,7 +47,7 @@ export default function BalancesScreen() {
   };
 
   return (
-    <Screen refreshing={balances.isRefetching} onRefresh={() => void balances.refetch()}>
+    <Screen onRefresh={() => balances.refetch()}>
       <Tip id="expenses.balances" />
       <Card tone="hero">
         <View style={styles.summary}>

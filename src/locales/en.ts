@@ -740,13 +740,13 @@ const en = {
     subscribe: 'Subscribe',
     restore: 'Restore purchases',
     manage: 'Manage subscription',
-    manageElsewhere: 'This subscription is managed on the device where it was bought (App Store or Google Play).',
+    manageElsewhere: 'This subscription is managed on the device where it was bought.',
     statusActive: 'Active · renews {{date}}',
     statusCancelling: 'Active until {{date}}',
     statusExpired: 'Expired',
     statusFree: 'You are on the Free plan',
     billingNote:
-      'Payments are processed by the App Store or Google Play. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period.',
+      'Payments go through your {{store}} account. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period.',
     billingNoteWeb:
       'Card payments are processed by Stripe through RevenueCat. Hubna never sees or stores your card details. The subscription renews automatically until cancelled in Manage subscription.',
     comingSoonTitle: 'Hubna Plus is coming soon',

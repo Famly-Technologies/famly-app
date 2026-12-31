@@ -143,7 +143,7 @@ export default function FamilyScreen() {
 
   return (
     <View style={styles.flex}>
-      <Screen refreshing={transfer.isRefetching} onRefresh={() => void afterMembershipChange()}>
+      <Screen onRefresh={() => afterMembershipChange()}>
         {isAdmin ? <Tip id="family.invite" /> : null}
         <Card>
           <View style={styles.head}>

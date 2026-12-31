@@ -92,7 +92,7 @@ export default function ExpenseDetailScreen() {
             : undefined,
         }}
       />
-      <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
+      <Screen onRefresh={() => q.refetch()}>
         <Card>
           <View style={styles.head}>
             <CategoryIcon category={expense.category} size={52} />

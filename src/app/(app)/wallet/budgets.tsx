@@ -63,7 +63,7 @@ function BudgetsContent() {
 
   return (
     <View style={styles.flex}>
-      <Screen refreshing={budgets.isRefetching} onRefresh={() => void Promise.all([budgets.refetch(), breakdown.refetch()])}>
+      <Screen onRefresh={() => Promise.all([budgets.refetch(), breakdown.refetch()])}>
         {isAdmin ? (
           <>
             <Button title={t('wallet.addBudget')} icon="add" onPress={() => setEditor({ mode: 'new' })} disabled={!canCreate} fullWidth />

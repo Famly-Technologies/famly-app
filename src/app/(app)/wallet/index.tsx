@@ -45,11 +45,11 @@ function WalletContent() {
   const spentBy = new Map((breakdown.data ?? []).filter((b) => b.type === 'EXPENSE').map((b) => [b.category, b.total_sen]));
   const budgetRows = (budgets.data ?? []).slice(0, 3).map((b) => ({ b, p: budgetProgress(b.monthly_limit_sen, spentBy.get(b.category) ?? 0, b.alert_threshold_pct) }));
 
-  const refetchAll = () => void Promise.all([totals.refetch(), txs.refetch(), budgets.refetch(), breakdown.refetch()]);
+  const refetchAll = () => Promise.all([totals.refetch(), txs.refetch(), budgets.refetch(), breakdown.refetch()]);
 
   return (
     <View style={styles.flex}>
-      <Screen refreshing={txs.isRefetching} onRefresh={refetchAll}>
+      <Screen onRefresh={refetchAll}>
         <Card tone="hero">
           <Text variant="caption" tone="heroMuted">
             {t('wallet.balance')}

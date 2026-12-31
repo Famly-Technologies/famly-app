@@ -82,7 +82,9 @@ export default function NotificationSettingsScreen() {
         {rows.map((r, i) => (
           <View key={r.key}>
             {i > 0 ? <Divider /> : null}
-            <SwitchRow icon={r.icon} label={r.label} value={p[r.key]} onValueChange={(v) => void update({ [r.key]: v })} />
+            <View style={styles.row}>
+              <SwitchRow icon={r.icon} label={r.label} value={p[r.key]} onValueChange={(v) => void update({ [r.key]: v })} />
+            </View>
           </View>
         ))}
       </Card>
@@ -105,4 +107,5 @@ export default function NotificationSettingsScreen() {
 
 const styles = StyleSheet.create({
   mt: { marginTop: spacing.md },
+  row: { paddingHorizontal: spacing.lg },
 });

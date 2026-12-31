@@ -59,7 +59,7 @@ export default function ExpensesTab() {
 
   return (
     <View style={styles.flex}>
-      <Screen safeTop refreshing={expenses.isRefetching} onRefresh={() => void expenses.refetch()}>
+      <Screen safeTop onRefresh={() => expenses.refetch()}>
         <TabHeader
           title={t('expenses.title')}
           right={<IconButton icon="swap-horizontal" accessibilityLabel={t('expenses.balances')} onPress={() => router.push('/expenses/balances')} filled />}

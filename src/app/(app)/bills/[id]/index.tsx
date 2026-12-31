@@ -92,7 +92,7 @@ export default function BillDetailScreen() {
             : undefined,
         }}
       />
-      <Screen refreshing={q.isRefetching} onRefresh={() => void Promise.all([q.refetch(), payments.refetch()])}>
+      <Screen onRefresh={() => Promise.all([q.refetch(), payments.refetch()])}>
         <Card>
           <View style={styles.head}>
             <CategoryIcon category={bill.category} size={52} />

@@ -6,7 +6,7 @@ import { categoryDef } from '@/constants/categories';
 import { billStatus, daysUntil, type BillStatus } from '@/features/bills/recurrence';
 import type { Occurrence } from '@/features/calendar/recurrence';
 import { summarizeExpense } from '@/features/expenses/settlement';
-import { klDateOf, todayKL } from '@/lib/dates';
+import { addDays, klDateOf, todayKL } from '@/lib/dates';
 import { formatSen } from '@/lib/money';
 import { useFamily } from '@/providers/FamilyProvider';
 import { useI18n } from '@/providers/I18nProvider';
@@ -166,6 +166,8 @@ export function EventRow({ occurrence, onPress }: { occurrence: Occurrence; onPr
   // Multi-day timed events show their end date, so a long event is not mistaken for a past one.
   const endDate = klDateOf(occurrence.endsAt);
   const color = e.color ?? colors.primary;
+  const today = todayKL();
+  const isSoon = occurrence.date === today || occurrence.date === addDays(today, 1);
   const time = e.all_day
     ? t('calendar.allDayLabel')
     : t('calendar.timeRange', {
@@ -174,10 +176,11 @@ export function EventRow({ occurrence, onPress }: { occurrence: Occurrence; onPr
       });
   const participants = 'participantIds' in e ? ((e as { participantIds: string[] }).participantIds ?? []) : [];
   return (
-    <Row onPress={onPress} label={`${e.title}, ${formatRelativeDay(occurrence.date, todayKL())}, ${time}`}>
+    <Row onPress={onPress} label={`${e.title}, ${formatRelativeDay(occurrence.date, today)}, ${time}`}>
       <View style={[styles.dateBox, { backgroundColor: `${color}1F` }]}>
-        <Text variant="tiny" style={{ color }}>
-          {formatRelativeDay(occurrence.date, todayKL()).split(',')[0]}
+        {/* Short month ("Jan"): a word like "Tomorrow" does not fit this box. */}
+        <Text variant="tiny" numberOfLines={1} style={{ color }}>
+          {formatDate(occurrence.date, 'dayMonth').split(' ')[1]}
         </Text>
         <Text variant="heading" style={{ color }}>
           {Number(occurrence.date.slice(8, 10))}
@@ -188,6 +191,7 @@ export function EventRow({ occurrence, onPress }: { occurrence: Occurrence; onPr
           {e.title}
         </Text>
         <Text variant="caption" tone="muted" numberOfLines={1}>
+          {isSoon ? `${formatRelativeDay(occurrence.date, today)} · ` : ''}
           {time}
           {e.location ? ` · ${e.location}` : ''}
         </Text>

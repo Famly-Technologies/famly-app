@@ -743,13 +743,13 @@ const ms: DeepStringRecord<typeof en> = {
     subscribe: 'Langgan',
     restore: 'Pulihkan pembelian',
     manage: 'Urus langganan',
-    manageElsewhere: 'Langganan ini diurus di peranti tempat ia dibeli (App Store atau Google Play).',
+    manageElsewhere: 'Langganan ini diurus di peranti tempat ia dibeli.',
     statusActive: 'Aktif · diperbaharui {{date}}',
     statusCancelling: 'Aktif sehingga {{date}}',
     statusExpired: 'Tamat tempoh',
     statusFree: 'Anda menggunakan pelan Percuma',
     billingNote:
-      'Bayaran diproses oleh App Store atau Google Play. Langganan diperbaharui secara automatik melainkan dibatalkan sekurang-kurangnya 24 jam sebelum tempoh tamat.',
+      'Bayaran dibuat melalui akaun {{store}} anda. Langganan diperbaharui secara automatik melainkan dibatalkan sekurang-kurangnya 24 jam sebelum tempoh tamat.',
     billingNoteWeb:
       'Bayaran kad diproses oleh Stripe melalui RevenueCat. Hubna tidak melihat atau menyimpan butiran kad anda. Langganan diperbaharui secara automatik sehingga dibatalkan melalui Urus langganan.',
     comingSoonTitle: 'Hubna Plus akan tiba tidak lama lagi',

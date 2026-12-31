@@ -101,7 +101,7 @@ export default function ShoppingTab() {
 
   return (
     <View style={styles.flex}>
-      <Screen safeTop keyboard refreshing={lists.isRefetching || items.isRefetching} onRefresh={() => void Promise.all([lists.refetch(), items.refetch()])}>
+      <Screen safeTop keyboard onRefresh={() => Promise.all([lists.refetch(), items.refetch()])}>
         <TabHeader
           title={t('shopping.title')}
           right={<IconButton icon="list-outline" accessibilityLabel={t('shopping.manageLists')} onPress={() => router.push('/shopping/lists')} filled />}

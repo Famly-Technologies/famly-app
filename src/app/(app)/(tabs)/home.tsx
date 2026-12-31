@@ -60,7 +60,6 @@ export default function Home() {
   const { colors } = useAppTheme();
   const { family, profile, members, userId, canSeeFinance, entitlements } = useCurrentFamily();
   const invalidate = useInvalidate();
-  const [refreshing, setRefreshing] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
   const totals = useWalletTotals(canSeeFinance);
@@ -87,15 +86,12 @@ export default function Home() {
     [events.data, today],
   );
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await invalidate('wallet', 'goals', 'expenses', 'bills', 'shopping', 'events', 'activity', 'members').finally(() => setRefreshing(false));
-  };
+  const onRefresh = () => invalidate('wallet', 'goals', 'expenses', 'bills', 'shopping', 'events', 'activity', 'members');
 
   const firstName = (profile?.full_name ?? '').split(' ')[0];
 
   return (
-    <Screen safeTop refreshing={refreshing} onRefresh={onRefresh}>
+    <Screen safeTop onRefresh={onRefresh}>
       {/* Header */}
       <View style={styles.header}>
         <Pressable onPress={() => setSwitcherOpen(true)} accessibilityRole="button" accessibilityLabel={`${family.name}, ${t('family.switchOrAdd')}`} style={styles.headerLeft}>

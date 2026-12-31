@@ -38,7 +38,7 @@ export default function BillsTab() {
 
   return (
     <View style={styles.flex}>
-      <Screen safeTop refreshing={bills.isRefetching} onRefresh={() => void Promise.all([bills.refetch(), payments.refetch()])}>
+      <Screen safeTop onRefresh={() => Promise.all([bills.refetch(), payments.refetch()])}>
         <TabHeader title={t('bills.title')} />
         <Tip id="bills.markPaid" />
         <Card tone="hero" style={styles.summary}>

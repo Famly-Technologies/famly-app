@@ -47,8 +47,7 @@ function GoalDetail() {
     <GoalBody
       goal={goal}
       entries={entries.data}
-      refreshing={goals.isRefetching || entries.isRefetching}
-      onRefresh={() => void Promise.all([goals.refetch(), entries.refetch()])}
+      onRefresh={() => Promise.all([goals.refetch(), entries.refetch()])}
     />
   );
 }
@@ -56,13 +55,11 @@ function GoalDetail() {
 function GoalBody({
   goal,
   entries,
-  refreshing,
   onRefresh,
 }: {
   goal: SavingsGoalRow;
   entries: SavingsGoalEntryRow[];
-  refreshing: boolean;
-  onRefresh: () => void;
+  onRefresh: () => Promise<unknown>;
 }) {
   const { t, formatDate } = useI18n();
   const { role, userId, entitlements, member, memberName } = useCurrentFamily();
@@ -115,7 +112,7 @@ function GoalBody({
 
   return (
     <View style={styles.flex}>
-      <Screen refreshing={refreshing} onRefresh={onRefresh}>
+      <Screen onRefresh={onRefresh}>
         <Card>
           <View style={styles.row}>
             <GoalIcon icon={goal.icon} size={52} />
