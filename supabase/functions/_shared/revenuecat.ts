@@ -57,7 +57,7 @@ export function computeSubscriptionPatch(
   const active =
     !!ent &&
     !isBlockedTestStore(entSub?.store) &&
-    !isBlockedSandbox(entSub?.is_sandbox) &&
+    !isBlockedSandbox(entSub?.is_sandbox, entSub?.store) &&
     (ent.expires_date === null || isFuture(ent.expires_date, now) || isFuture(ent.grace_period_expires_date, now));
 
   if (active && ent) {

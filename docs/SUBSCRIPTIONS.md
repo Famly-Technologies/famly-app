@@ -150,6 +150,9 @@ Setup:
      Set it only while testing with Stripe test cards, then
      `npx supabase secrets unset REVENUECAT_ALLOW_SANDBOX`; the next sync
      returns sandbox families to Free.
+   - Production keeps `REVENUECAT_ALLOW_SANDBOX=app_store`: App Review and TestFlight
+     buy in Apple's sandbox, and Apple rejects the app if Plus does not unlock.
+     Sandbox events still never count as revenue.
 6. Taxes: decide on SST registration and configure tax collection in the
    RevenueCat/Stripe tax settings with your accountant.
 

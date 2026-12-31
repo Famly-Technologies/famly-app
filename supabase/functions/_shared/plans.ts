@@ -27,14 +27,17 @@ export function isBlockedTestStore(store: string | null | undefined): boolean {
 
 /**
  * Sandbox purchases (Stripe test cards via the Web Billing sandbox key, App
- * Store / Play sandbox testers) move no real money either. Ignored unless the
- * REVENUECAT_ALLOW_SANDBOX secret is "true" (set it only while testing).
- * Sync passes the REST `is_sandbox` flag; webhooks pass `environment`.
+ * Store / Play sandbox testers) move no real money either. The
+ * REVENUECAT_ALLOW_SANDBOX secret decides which ones may unlock Plus:
+ *   unset        none
+ *   "app_store"  Apple only. Needed in production: App Review and TestFlight buy in
+ *                Apple's sandbox. App Store downloads cannot make sandbox purchases.
+ *   "true"       every store (set it only while testing)
  */
-export function isBlockedSandbox(sandbox: boolean | string | null | undefined): boolean {
-  const isSandbox = sandbox === true || (typeof sandbox === 'string' && sandbox.toUpperCase() === 'SANDBOX');
-  if (!isSandbox) return false;
-  return Deno.env.get('REVENUECAT_ALLOW_SANDBOX') !== 'true';
+export function isBlockedSandbox(sandbox: boolean | null | undefined, store: string | null | undefined): boolean {
+  if (sandbox !== true) return false;
+  const allowed = Deno.env.get('REVENUECAT_ALLOW_SANDBOX');
+  return allowed !== 'true' && !(allowed === 'app_store' && store === 'app_store');
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

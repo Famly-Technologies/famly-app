@@ -39,6 +39,16 @@ Deno.test('sandbox purchase never grants Plus (secret unset)', () => {
   assertEquals(patch, null);
 });
 
+Deno.test('"app_store" allows Apple sandbox purchases (App Review, TestFlight) and no others', () => {
+  Deno.env.set('REVENUECAT_ALLOW_SANDBOX', 'app_store');
+  const plan = (store: string) =>
+    computeSubscriptionPatch(FAMILY, subscriber({ expires: '2027-01-19T00:00:00Z', sandbox: true, store }), 'famly_plus', null, NOW).patch?.plan;
+  assertEquals(plan('app_store'), 'PLUS');
+  assertEquals(plan('rc_billing'), undefined);
+  assertEquals(plan('play_store'), undefined);
+  Deno.env.delete('REVENUECAT_ALLOW_SANDBOX');
+});
+
 Deno.test('expired RevenueCat Plus is downgraded; other providers are untouched', () => {
   const expired = subscriber({ expires: '2026-12-01T00:00:00Z' });
   assertEquals(computeSubscriptionPatch(FAMILY, expired, 'famly_plus', { plan: 'PLUS', provider: 'REVENUECAT' }, NOW).patch?.plan, 'FREE');
