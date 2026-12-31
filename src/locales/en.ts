@@ -482,6 +482,7 @@ const en = {
     remindOnDayShort: 'On the due date',
     remindDaysBeforeShort: '{{count}} day(s) before',
     markPaid: 'Mark as paid',
+    markPaidShort: 'Mark paid',
     markUnpaid: 'Mark as unpaid',
     paid: 'Paid',
     overdue: 'Overdue',

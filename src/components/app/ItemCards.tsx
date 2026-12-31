@@ -105,11 +105,12 @@ export function BillCard({ bill, onPress, onMarkPaid }: { bill: BillRow; onPress
   const badge = billStatusBadge(status, daysUntil(bill.next_due_date, today), t);
   const showPay = Boolean(onMarkPaid && bill.is_active);
   const amount = <Text variant="bodyStrong">{formatSen(bill.amount_sen)}</Text>;
+  // An action, not a status: outlined and worded as one, so an unpaid bill never reads as paid.
   const payContent = (
     <>
-      <Ionicons name="checkmark" size={16} color={colors.success} />
-      <Text variant="tiny" tone="success">
-        {t('bills.paid')}
+      <Ionicons name="checkmark-circle-outline" size={16} color={colors.primary} />
+      <Text variant="tiny" tone="primary">
+        {t('bills.markPaidShort')}
       </Text>
     </>
   );
@@ -149,7 +150,7 @@ export function BillCard({ bill, onPress, onMarkPaid }: { bill: BillRow; onPress
             accessibilityRole="button"
             accessibilityLabel={`${t('bills.markPaid')}: ${bill.name}`}
             hitSlop={8}
-            style={[styles.payBtn, { backgroundColor: colors.successSoft }]}>
+            style={[styles.payBtn, { borderColor: colors.primary }]}>
             {payContent}
           </Pressable>
         </View>
@@ -250,7 +251,7 @@ const styles = StyleSheet.create({
   progress: { marginTop: 4, maxWidth: 160 },
   payOverlay: { pointerEvents: 'box-none', position: 'absolute', top: 0, bottom: 0, right: spacing.md, justifyContent: 'center', alignItems: 'flex-end', gap: 4 },
   hidden: { opacity: 0 },
-  payBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.pill },
+  payBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent' },
   dateBox: { width: 48, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   avatars: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   activity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },

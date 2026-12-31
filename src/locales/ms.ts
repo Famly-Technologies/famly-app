@@ -485,6 +485,7 @@ const ms: DeepStringRecord<typeof en> = {
     remindOnDayShort: 'Pada tarikh akhir',
     remindDaysBeforeShort: '{{count}} hari sebelum',
     markPaid: 'Tanda sudah dibayar',
+    markPaidShort: 'Tanda dibayar',
     markUnpaid: 'Tanda belum dibayar',
     paid: 'Dibayar',
     overdue: 'Tertunggak',

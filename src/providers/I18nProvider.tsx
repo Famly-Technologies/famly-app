@@ -24,7 +24,9 @@ function lookup(dict: unknown, key: string): string | undefined {
 
 export function interpolate(template: string, params?: Params): string {
   if (!params) return template;
-  return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) => (params[name] !== undefined ? String(params[name]) : ''));
+  // "day(s)" becomes "day" for a count of 1 and "days" otherwise.
+  const text = params.count === undefined ? template : template.replace(/\(s\)/g, Number(params.count) === 1 ? '' : 's');
+  return text.replace(/\{\{(\w+)\}\}/g, (_, name: string) => (params[name] !== undefined ? String(params[name]) : ''));
 }
 
 export function translate(language: Language, key: TranslationKey, params?: Params): string {
