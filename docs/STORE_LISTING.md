@@ -137,8 +137,8 @@ Every type below is **linked to the user**, with purpose **App Functionality** o
 | Contact Info | Name, Email Address |
 | Financial Info | Other Financial Info |
 | Purchases | Purchase History |
-| User Content | Photos or Videos, Other User Content |
-| Identifiers | User ID |
+| User Content | Photos or Videos, Customer Support (the feedback form), Other User Content |
+| Identifiers | User ID, Device ID (the push notification token) |
 
 ## Other form answers
 
